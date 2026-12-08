@@ -1,4 +1,4 @@
-import { reactiveComputed, useStorageAsync, watchThrottled } from '@vueuse/core'
+import { reactiveComputed, usePreferredDark, useStorageAsync, watchThrottled } from '@vueuse/core'
 import { computed, reactive, ref, toRaw } from 'vue'
 
 import type { InitializationStatus } from '@/composables/statisticsStore'
@@ -52,22 +52,33 @@ export const appearanceConf = useStorageAsync(
     leftChat: false,
     chatBoxWidth: 600,
     defaultShowChatBox: false,
-    // 控制室默认深色，浅色是同一套变量换值
-    theme: 'dark' as 'dark' | 'light',
+    theme: 'system' as ThemeMode,
   },
   ExtStorage,
   { mergeDefaults: true },
 )
-/**
- * 控制室主题。面板和右上角菜单挂在两个不同的 shadow root 里，
- * 共用这里的取值，避免其中一个留在深色而另一个已经切到浅色。
- */
-export const crTheme = computed<'dark' | 'light'>(() =>
-  appearanceConf.value.theme === 'light' ? 'light' : 'dark',
-)
+export type ThemeMode = 'system' | 'light' | 'dark'
+export type ResolvedTheme = 'light' | 'dark'
+
+const THEME_MODE_ORDER: readonly ThemeMode[] = ['system', 'light', 'dark']
+const prefersDark = usePreferredDark()
+
+export const themeMode = computed<ThemeMode>(() => {
+  const stored = appearanceConf.value.theme
+  return THEME_MODE_ORDER.includes(stored) ? stored : 'system'
+})
+
+export const crTheme = computed<ResolvedTheme>(() => {
+  if (themeMode.value === 'system') return prefersDark.value ? 'dark' : 'light'
+  return themeMode.value
+})
+
+export function nextThemeMode(mode: ThemeMode): ThemeMode {
+  return THEME_MODE_ORDER[(THEME_MODE_ORDER.indexOf(mode) + 1) % THEME_MODE_ORDER.length]
+}
 
 export function toggleCrTheme() {
-  appearanceConf.value.theme = crTheme.value === 'dark' ? 'light' : 'dark'
+  appearanceConf.value.theme = nextThemeMode(themeMode.value)
 }
 
 const initializationStatus = ref<InitializationStatus>('idle')

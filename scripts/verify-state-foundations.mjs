@@ -938,13 +938,6 @@ function contrastRatio(foreground, background) {
   return (light + 0.05) / (dark + 0.05)
 }
 
-for (const [status, token] of Object.entries(jobStatusTokens)) {
-  assert.ok(
-    contrastRatio(token.foreground, token.background) >= 4.5,
-    `${status} status text must meet WCAG AA contrast`,
-  )
-}
-
 const statisticsComponent = readFileSync(
   new URL('../src/components/Tabs/Statistics.vue', import.meta.url),
   'utf8',
@@ -1003,6 +996,107 @@ const configComponent = readFileSync(
   'utf8',
 )
 const mainStyles = readFileSync(new URL('../src/assets/main.css', import.meta.url), 'utf8')
+
+function themeTokenBlock(css, selector) {
+  const start = css.indexOf(`${selector} {`)
+  assert.ok(start !== -1, `main.css must declare ${selector}`)
+  const block = css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
+  return Object.fromEntries(
+    [...block.matchAll(/(--cr-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
+      name,
+      value.trim(),
+    ]),
+  )
+}
+
+const themeTokens = {
+  dark: themeTokenBlock(mainStyles, "[data-cr-theme='dark']"),
+  light: themeTokenBlock(mainStyles, "[data-cr-theme='light']"),
+}
+
+function resolveThemeColor(theme, reference) {
+  const name = reference.match(/^var\((--cr-[\w-]+)\)$/)?.[1]
+  assert.ok(name, `status token must be a single --cr-* variable: ${reference}`)
+  const value = themeTokens[theme][name]
+  assert.match(value ?? '', /^#[0-9a-f]{6}$/i, `${theme} ${name} must be an opaque hex colour`)
+  return value
+}
+
+assert.match(mainStyles, /\.card-status \{[^}]*background: var\(--state-soft\)/)
+for (const theme of ['dark', 'light']) {
+  for (const [status, token] of Object.entries(jobStatusTokens)) {
+    const foreground = resolveThemeColor(theme, token.color)
+    const background = resolveThemeColor(theme, token.soft)
+    assert.ok(
+      contrastRatio(foreground, background) >= 4.5,
+      `${theme} ${status} status text must meet WCAG AA contrast (${foreground} on ${background})`,
+    )
+  }
+  const tokens = themeTokens[theme]
+  for (const tone of ['acc', 'ok', 'err', 'info', 'warn', 'ai', 'mute']) {
+    const surfaces = ['--cr-surf', '--cr-surf2', '--cr-surf3']
+    if (tone !== 'mute') surfaces.push(`--cr-${tone}-soft`)
+    const foregrounds = [`--cr-${tone}-on`]
+    if (tone !== 'mute') foregrounds.push(`--cr-${tone}`)
+    for (const foreground of foregrounds) {
+      for (const surface of surfaces) {
+        assert.ok(
+          contrastRatio(tokens[foreground], tokens[surface]) >= 4.5,
+          `${theme} ${foreground} on ${surface} must meet WCAG AA contrast`,
+        )
+      }
+    }
+  }
+  for (const text of ['--cr-fg', '--cr-fg2', '--cr-fg3']) {
+    for (const surface of ['--cr-surf', '--cr-surf2', '--cr-surf3']) {
+      assert.ok(
+        contrastRatio(tokens[text], tokens[surface]) >= 4.5,
+        `${theme} ${text} on ${surface} must meet WCAG AA contrast`,
+      )
+    }
+  }
+  assert.ok(contrastRatio(tokens['--cr-acc-ink'], tokens['--cr-acc']) >= 4.5)
+
+  const buttonHoverTokens = {
+    acc: '--cr-acc2',
+    ok: '--cr-ok-hover',
+    err: '--cr-err-hover',
+    info: '--cr-info-hover',
+    warn: '--cr-warn-hover',
+    ai: '--cr-ai-hover',
+  }
+  for (const [tone, hoverToken] of Object.entries(buttonHoverTokens)) {
+    assert.match(
+      tokens[hoverToken] ?? '',
+      /^#[0-9a-f]{6}$/i,
+      `${theme} ${hoverToken} must be an opaque hex colour`,
+    )
+    assert.ok(
+      contrastRatio(tokens['--cr-acc-ink'], tokens[hoverToken]) >= 4.5,
+      `${theme} solid ${tone} hover must keep button ink at WCAG AA contrast`,
+    )
+    for (const surface of ['--cr-surf', '--cr-surf2', '--cr-surf3']) {
+      assert.ok(
+        contrastRatio(tokens[hoverToken], tokens[surface]) >= 4.5,
+        `${theme} link ${tone} hover on ${surface} must meet WCAG AA contrast`,
+      )
+    }
+    const soft2 = `--cr-${tone}-soft2`
+    assert.match(
+      tokens[soft2] ?? '',
+      /^#[0-9a-f]{6}$/i,
+      `${theme} ${soft2} must be an opaque hex colour`,
+    )
+    assert.ok(
+      contrastRatio(tokens[`--cr-${tone}-on`], tokens[soft2]) >= 4.5,
+      `${theme} ${tone} soft button text on its hover tint must meet WCAG AA contrast`,
+    )
+  }
+  assert.ok(
+    contrastRatio(tokens['--cr-acc-ink'], tokens['--cr-fg2']) >= 4.5,
+    `${theme} neutral solid hover must keep button ink at WCAG AA contrast`,
+  )
+}
 assert.doesNotMatch(statisticsComponent, /useStatistics\(/)
 assert.doesNotMatch(appearanceComponent, /useStatistics\(/)
 assert.match(statisticsComponent, /const statistics = ctx\.statistics/)

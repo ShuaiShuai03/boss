@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
     <template #footer>
       <div class="flex justify-end gap-2">
         <UButton color="neutral" variant="outline" @click="show = false"> 取消 </UButton>
-        <UButton color="neutral" @click="testShow = true"> 测试 </UButton>
+        <UButton color="neutral" variant="soft" @click="testShow = true"> 测试 </UButton>
         <UButton @click="create"> 应用并保存 </UButton>
       </div>
     </template>
@@ -316,7 +316,13 @@ onBeforeUnmount(() => {
     <template #body>
       <UFieldGroup class="mb-4">
         <template v-for="(example, key) in testExample" :key="key">
-          <UButton v-for="(item, index) in example" :key="key + index" @click="testIn = item">
+          <UButton
+            v-for="(item, index) in example"
+            :key="key + index"
+            color="neutral"
+            variant="outline"
+            @click="testIn = item"
+          >
             {{ key }}
             {{ index + 1 }}
           </UButton>

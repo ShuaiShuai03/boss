@@ -128,8 +128,8 @@ async function importllm() {
     <template #footer>
       <div class="flex justify-end gap-2">
         <UButton color="neutral" variant="outline" @click="close"> 完成 </UButton>
-        <UButton color="success" @click="exportllm"> 导出 </UButton>
-        <UButton color="success" @click="importllm"> 导入 </UButton>
+        <UButton color="neutral" variant="outline" @click="exportllm"> 导出 </UButton>
+        <UButton color="neutral" variant="outline" @click="importllm"> 导入 </UButton>
         <UButton :disabled="modelStore.isLoading.value" @click="newllm"> 新建 </UButton>
       </div>
     </template>

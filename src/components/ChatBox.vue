@@ -771,7 +771,7 @@ onUnmounted(() => {
         should-scroll-to-bottom
         :status="messages.statusRef.value"
         :ui="{
-          indicator: 'bg-red-300',
+          indicator: 'bg-(color:--cr-acc)',
         }"
       >
         <template #content="{ message }">

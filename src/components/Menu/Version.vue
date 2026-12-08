@@ -12,15 +12,11 @@ const emits = defineEmits<{
 <template>
   <UModal title="BossHelper扩展商店" @open="helper.initNetConf">
     <template #body>
-      <div>
-        <div style="text-align: center; font-size: 14px; color: #606266">
-          你的版本: {{ VITE_VERSION }}
-        </div>
-        <div style="text-align: center; font-size: 14px; color: #606266">
-          最新版本: {{ helper.netConf.value?.version ?? '暂未获取到版本信息' }}
-        </div>
-        <div style="text-align: center; font-size: 16px; color: #606266">更新内容：</div>
-        <div style="text-align: center; font-size: 14px; color: #606266; white-space: pre-line">
+      <div class="mb-4 space-y-1 text-center text-sm text-toned">
+        <div>你的版本: {{ VITE_VERSION }}</div>
+        <div>最新版本: {{ helper.netConf.value?.version ?? '暂未获取到版本信息' }}</div>
+        <div class="text-base text-highlighted">更新内容：</div>
+        <div class="whitespace-pre-line">
           {{ helper.netConf.value?.version_description ?? '暂未获取到更新日志' }}
         </div>
       </div>
@@ -33,7 +29,7 @@ const emits = defineEmits<{
           target="_blank"
         >
           <div
-            class="flex h-45 w-35 flex-col items-center gap-2.5 rounded-[12px] border border-[#f6f6f7] bg-[#f6f6f7] p-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_1px_2px_rgba(0,0,0,0.06)] transition-[border-color,background-color] duration-250 group-hover:border-[#2fffd9] group-hover:bg-[#bbf8fa]"
+            class="flex h-45 w-35 flex-col items-center gap-2.5 rounded-md border border-default bg-elevated p-2.5 text-default shadow-(--cr-shadow-1) transition-colors duration-200 group-hover:border-primary group-hover:bg-(color:--cr-acc-soft)"
           >
             <component :is="item[0]" />
             <img
@@ -53,5 +49,3 @@ const emits = defineEmits<{
     </template>
   </UModal>
 </template>
-
-<style lang="scss" scoped></style>

@@ -103,7 +103,6 @@ const stats = computed(() => {
   const inactive = percent(statistics.todayData.activityFilter)
   return [
     {
-      en: 'Scanned',
       label: '岗位总数',
       value: String(statistics.todayData.total),
       unit: '份',
@@ -112,7 +111,6 @@ const stats = computed(() => {
       help: '统计当天脚本扫描过的所有岗位',
     },
     {
-      en: 'Filtered',
       label: '过滤比例',
       value: filtered,
       unit: '%',
@@ -121,7 +119,6 @@ const stats = computed(() => {
       help: '统计当天岗位过滤的比例,被过滤/总数',
     },
     {
-      en: 'Repeat',
       label: '重复比例',
       value: repeat,
       unit: '%',
@@ -130,7 +127,6 @@ const stats = computed(() => {
       help: '统计当天刷到了多少处理过的岗位,重复/总数',
     },
     {
-      en: 'Inactive',
       label: '不活跃比例',
       value: inactive,
       unit: '%',
@@ -152,10 +148,9 @@ const spark = computed(() => {
     { date: statistics.todayData.date, value: statistics.todayData.success },
   ]
   const peak = Math.max(1, ...days.map((day) => day.value))
-  return days.map((day, index) => ({
+  return days.map((day) => ({
     ...day,
     height: `${Math.max(2, Math.round((day.value / peak) * 100))}%`,
-    color: index === days.length - 1 ? 'var(--cr-acc)' : 'var(--cr-line2)',
   }))
 })
 </script>
@@ -178,7 +173,6 @@ const spark = computed(() => {
       description="配置、模型和统计数据就绪前不会开始投递。"
     />
     <div v-else-if="initializationFailed" role="alert" class="console-notice is-error">
-      <span class="console-notice-stripe" />
       <div class="console-notice-body">
         <p class="console-notice-title">配置加载失败，已阻止开始投递</p>
         <p class="console-notice-desc">
@@ -200,7 +194,6 @@ const spark = computed(() => {
       :class="stopReason.severity === 'error' ? 'is-error' : 'is-warn'"
       data-testid="workflow-stop-reason"
     >
-      <span class="console-notice-stripe" />
       <div class="console-notice-body">
         <p class="console-notice-title">{{ stopReason.title }}</p>
         <p class="console-notice-desc">{{ stopReason.message }}</p>
@@ -227,8 +220,7 @@ const spark = computed(() => {
     />
 
     <div v-if="conf.configLevel.intermediate" class="console-stats">
-      <div v-for="stat in stats" :key="stat.en" class="console-stat" :data-help="stat.help">
-        <span class="cr-eyebrow">{{ stat.en }}</span>
+      <div v-for="stat in stats" :key="stat.label" class="console-stat" :data-help="stat.help">
         <span class="console-stat-label">{{ stat.label }}</span>
         <span class="console-stat-value">
           {{ stat.value }}<i>{{ stat.unit }}</i>
@@ -263,7 +255,7 @@ const spark = computed(() => {
             v-for="(bar, index) in spark"
             :key="index"
             :title="`${bar.date || '—'}：${bar.value} 份`"
-            :style="{ height: bar.height, background: bar.color }"
+            :style="{ height: bar.height }"
           />
         </div>
       </div>

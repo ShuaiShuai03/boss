@@ -416,11 +416,11 @@ watch(testDialog, (opened) => {
       </div>
       <div class="w-full flex items-center justify-between" ref="promptModel">
         <div class="flex gap-2">
-          <UButton color="neutral" disabled> 多对话模式 </UButton>
-          <UButton color="primary" @click="addMessage"> 添加消息 </UButton>
+          <UButton color="neutral" variant="soft" disabled> 多对话模式 </UButton>
+          <UButton color="neutral" variant="outline" @click="addMessage"> 添加消息 </UButton>
         </div>
         <div class="flex gap-2">
-          <UButton color="info" @click="inputExample"> 恢复推荐模板 </UButton>
+          <UButton color="neutral" variant="outline" @click="inputExample"> 恢复推荐模板 </UButton>
           <USelectMenu
             v-model="currentModel"
             :items="model.modelData.value"
@@ -505,7 +505,7 @@ watch(testDialog, (opened) => {
           </UButton>
         </div>
       </div>
-      <div v-if="canOptimizePrompt" class="flex flex-col gap-2 border-y border-gray-200 py-3">
+      <div v-if="canOptimizePrompt" class="flex flex-col gap-2 border-y border-default py-3">
         <UFormField :label="optimizerLabel" :error="optimizerError || undefined">
           <UTextarea
             v-model="optimizerInput"
@@ -608,20 +608,25 @@ watch(testDialog, (opened) => {
   >
     <template #body>
       <div class="flex gap-2 mb-4" ref="testModel">
-        <UButton :loading="testJobLoading" @click="addTestJob(1)" color="neutral">
+        <UButton :loading="testJobLoading" @click="addTestJob(1)" color="neutral" variant="outline">
           从页面添加1个岗位
         </UButton>
-        <UButton :loading="testJobLoading" @click="addTestJob(4)" color="neutral">
+        <UButton :loading="testJobLoading" @click="addTestJob(4)" color="neutral" variant="outline">
           从页面添加4个岗位
         </UButton>
-        <UButton :loading="testJobLoading" @click="addTestJob(10)" color="neutral">
+        <UButton
+          :loading="testJobLoading"
+          @click="addTestJob(10)"
+          color="neutral"
+          variant="outline"
+        >
           从页面添加10个岗位
         </UButton>
       </div>
       <div class="overflow-auto">
         <table class="w-full border-collapse">
           <thead>
-            <tr class="border-b border-gray-200">
+            <tr class="border-b border-default">
               <th style="width: 32px"></th>
               <th style="width: 180px; text-align: left; padding: 8px">岗位名</th>
               <th style="text-align: left; padding: 8px">内容</th>
@@ -630,7 +635,7 @@ watch(testDialog, (opened) => {
           <tbody>
             <template v-for="row in testData" :key="row.key">
               <tr
-                class="border-b border-gray-100 cursor-pointer hover:bg-gray-50"
+                class="border-b border-default cursor-pointer hover:bg-elevated"
                 @click="handleExpandChange(row)"
               >
                 <td style="padding: 4px; text-align: center">

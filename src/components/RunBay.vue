@@ -7,7 +7,6 @@ import { useHelper } from '@/composables/useHelper'
 const ctx = useHelper()
 const conf = useConf()
 
-const TICKS = 30
 const STREAM_LIMIT = 6
 
 const workflow = computed(() => ctx.workflow)
@@ -22,29 +21,16 @@ const batchLimit = computed(
   () => workflow.value?.batchLimit.value || conf.formData.deliveryLimit.value || 1,
 )
 const batchSubmitted = computed(() => workflow.value?.batchSubmitted.value ?? 0)
-const percent = computed(() =>
-  ((Math.min(batchSubmitted.value, batchLimit.value) / batchLimit.value) * 100).toFixed(1),
-)
-
-/** 30 格刻度条：已完成的填满，正在跑的那一格用亮琥珀标出来。 */
-const ticks = computed(() => {
-  const filled = Math.round(
-    (Math.min(batchSubmitted.value, batchLimit.value) / batchLimit.value) * TICKS,
-  )
-  return Array.from({ length: TICKS }, (_, index) => {
-    if (index < filled) return 'var(--cr-acc)'
-    if (index === filled && running.value) return 'var(--cr-acc2)'
-    return 'var(--cr-line)'
-  })
-})
+const progress = computed(() => Math.min(batchSubmitted.value, batchLimit.value) / batchLimit.value)
+const percent = computed(() => (progress.value * 100).toFixed(1))
 
 const live = computed(() => {
-  if (batchFull.value) return { color: 'var(--cr-acc)', label: 'PAUSED · 已达上限' }
+  if (batchFull.value) return { tone: 'warning', label: 'PAUSED · 已达上限', pulse: false }
   if (status.value === 'recovering')
-    return { color: 'var(--cr-info)', label: 'RECOVERING · 恢复中' }
-  if (status.value === 'error') return { color: 'var(--cr-err)', label: 'ERROR · 已中断' }
-  if (running.value) return { color: 'var(--cr-ok)', label: 'RUNNING · 投递中' }
-  return { color: 'var(--cr-fg3)', label: 'IDLE · 待机' }
+    return { tone: 'info', label: 'RECOVERING · 恢复中', pulse: true }
+  if (status.value === 'error') return { tone: 'danger', label: 'ERROR · 已中断', pulse: false }
+  if (running.value) return { tone: 'success', label: 'RUNNING · 投递中', pulse: true }
+  return { tone: 'mute', label: 'IDLE · 待机', pulse: false }
 })
 
 const runLabel = computed(() => {
@@ -79,15 +65,14 @@ const pageCurrent = computed(() =>
 const pageTotal = computed(() => workflow.value?.total.value ?? 0)
 const failures = computed(() => workflow.value?.consecutiveFailures.value ?? 0)
 const failureLimit = computed(() => conf.formData.maxConsecutiveFailures.value)
-const failureColor = computed(() => (failures.value > 0 ? 'var(--cr-err)' : 'var(--cr-ok)'))
+const failureTone = computed(() => (failures.value > 0 ? 'danger' : 'success'))
 const today = ctx.statistics.todayData
 
-/** 实时流水直接复用日志流，最新的在最上面。 */
 const streamTone = {
-  success: { tag: 'OK', color: 'var(--cr-ok-on)' },
-  warning: { tag: 'SKIP', color: 'var(--cr-acc-on)' },
-  danger: { tag: 'ERR', color: 'var(--cr-err-on)' },
-  info: { tag: 'INFO', color: 'var(--cr-info-on)' },
+  success: { tag: 'OK', tone: 'success' },
+  warning: { tag: 'SKIP', tone: 'warning' },
+  danger: { tag: 'ERR', tone: 'danger' },
+  info: { tag: 'INFO', tone: 'info' },
 } as const
 
 const stream = computed(() =>
@@ -101,7 +86,7 @@ const stream = computed(() =>
         // 日志里存的是完整 toLocaleString()，流水只要时间那一段。
         time: log.time?.split(' ').pop() ?? '',
         tag: tone.tag,
-        color: tone.color,
+        tone: tone.tone,
         message: log.message ? `${log.title} · ${log.message}` : log.title,
       }
     }),
@@ -111,16 +96,16 @@ const stream = computed(() =>
 <template>
   <div class="run-bay">
     <div class="run-bay-control">
-      <div class="run-bay-live">
-        <span class="run-bay-dot" :style="{ background: live.color }" />
-        <span class="run-bay-live-label" :style="{ color: live.color }">{{ live.label }}</span>
+      <div class="run-bay-live cr-chip" :data-tone="live.tone">
+        <span class="run-bay-dot" :data-pulse="live.pulse" />
+        <span class="run-bay-live-label">{{ live.label }}</span>
       </div>
       <button
         type="button"
         class="cr-b run-bay-run"
         data-help="开始后会按当前规则自动筛选并投递，再次点击可暂停。"
         :disabled="runDisabled"
-        :style="{ background: running ? 'var(--cr-acc2)' : 'var(--cr-acc)' }"
+        :data-running="running"
         @click="toggleRun"
       >
         <span v-if="!running" class="run-bay-icon-play" />
@@ -145,7 +130,7 @@ const stream = computed(() =>
         <span class="run-bay-batch-pct">{{ percent }}%</span>
       </div>
       <div
-        class="run-bay-ticks"
+        class="run-bay-track"
         role="progressbar"
         :aria-valuenow="batchSubmitted"
         :aria-valuemin="0"
@@ -153,7 +138,7 @@ const stream = computed(() =>
         aria-label="本批成功投递进度"
         data-help="本批成功投递进度，达到每批投递数量后会自动暂停。"
       >
-        <span v-for="(color, index) in ticks" :key="index" :style="{ background: color }" />
+        <span class="run-bay-fill" :style="{ transform: `scaleX(${progress})` }" />
       </div>
       <div class="run-bay-metrics">
         <div>
@@ -164,7 +149,7 @@ const stream = computed(() =>
         </div>
         <div>
           <span class="run-bay-metric-label">连续失败熔断</span>
-          <span class="run-bay-metric-value" :style="{ color: failureColor }">
+          <span class="run-bay-metric-value" :data-tone="failureTone">
             {{ failures }}<i>/{{ failureLimit }}</i>
           </span>
         </div>
@@ -189,7 +174,7 @@ const stream = computed(() =>
         <p v-if="!stream.length" class="run-bay-stream-empty">开始后这里会显示每一步的处理结果。</p>
         <div v-for="item in stream" :key="item.key" class="run-bay-stream-row">
           <span class="run-bay-stream-time">{{ item.time }}</span>
-          <span class="run-bay-stream-tag" :style="{ color: item.color }">{{ item.tag }}</span>
+          <span class="run-bay-stream-tag cr-chip" :data-tone="item.tone">{{ item.tag }}</span>
           <span class="run-bay-stream-msg" :title="item.message">{{ item.message }}</span>
         </div>
       </div>

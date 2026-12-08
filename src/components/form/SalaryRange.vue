@@ -19,7 +19,7 @@ const props = withDefaults(
 
 const rangeId = useId()
 const unitId = `${rangeId}-unit`
-const inputUi = computed<InputNumberProps['ui']>(() => props.ui ?? { base: 'max-w-25' })
+const inputUi = computed<InputNumberProps['ui']>(() => props.ui ?? { base: 'min-w-18 max-w-25' })
 
 const handleToggle = () => {
   props.value[2] = !props.value[2]
@@ -27,34 +27,36 @@ const handleToggle = () => {
 </script>
 
 <template>
-  <UFieldGroup>
-    <UInputNumber
-      v-model="props.value[0]"
-      :min="0"
-      :step="props.step"
-      :increment="false"
-      :decrement="false"
-      :ui="inputUi"
-      :id="`${rangeId}-minimum`"
-      :name="`${rangeId}-minimum`"
-      :aria-label="`${props.label || '范围'}最低值`"
-      :aria-describedby="unitId"
-    />
-    <UBadge>-</UBadge>
-    <UInputNumber
-      v-model="props.value[1]"
-      :min="0"
-      :step="props.step"
-      :increment="false"
-      :decrement="false"
-      :ui="inputUi"
-      :id="`${rangeId}-maximum`"
-      :name="`${rangeId}-maximum`"
-      :aria-label="`${props.label || '范围'}最高值`"
-      :aria-describedby="unitId"
-    />
+  <div class="salary-range">
+    <UFieldGroup>
+      <UInputNumber
+        v-model="props.value[0]"
+        :min="0"
+        :step="props.step"
+        :increment="false"
+        :decrement="false"
+        :ui="inputUi"
+        :id="`${rangeId}-minimum`"
+        :name="`${rangeId}-minimum`"
+        :aria-label="`${props.label || '范围'}最低值`"
+        :aria-describedby="unitId"
+      />
+      <UBadge>-</UBadge>
+      <UInputNumber
+        v-model="props.value[1]"
+        :min="0"
+        :step="props.step"
+        :increment="false"
+        :decrement="false"
+        :ui="inputUi"
+        :id="`${rangeId}-maximum`"
+        :name="`${rangeId}-maximum`"
+        :aria-label="`${props.label || '范围'}最高值`"
+        :aria-describedby="unitId"
+      />
 
-    <UBadge :id="unitId">{{ props.unit }}</UBadge>
+      <UBadge :id="unitId">{{ props.unit }}</UBadge>
+    </UFieldGroup>
     <UButton
       v-if="props.show"
       :aria-pressed="props.value[2]"
@@ -64,5 +66,5 @@ const handleToggle = () => {
       {{ props.value[2] ? '严格' : '宽松' }}
     </UButton>
     <slot />
-  </UFieldGroup>
+  </div>
 </template>

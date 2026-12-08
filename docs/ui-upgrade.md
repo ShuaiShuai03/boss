@@ -1,74 +1,100 @@
-# 求职工作台 UI 升级
+# UI upgrade: precision workbench
 
-## 设计依据
+This document describes the current panel design, how themes work, and how to check a change visually. It replaces the earlier "true-black flat" notes.
 
-使用 `design-taste-frontend` 的 app-screen 工作流与现有 Nuxt UI 4 组件体系。
-抽取方向：True-black flat，seed `1792110053`。没有重抽。
-采用黑色地面、灰阶层级、白色主操作；原有 Boss 标志保留。平台页面本身不重绘。
-本产品的签名元素是实际批次进度及逐岗位结果，不加入虚构统计、营销图片或占位图。
-字体使用本地系统中文字体，避免扩展向字体服务发送访问请求；这是相对于方向表 Inter 字体的明确偏离。
+## Direction
 
-| 屏幕   | 首要问题                                         |
-| ------ | ------------------------------------------------ |
-| 控制台 | 当前批次进展如何，能否开始或恢复？               |
-| 规则   | 哪些岗位会被排除，当前配置是否保存？             |
-| AI     | 哪些能力启用、基于哪些个人证据、请求预算是多少？ |
-| 日志   | 哪个岗位失败，原因是什么？                       |
-| 对话   | 草稿属于哪个招聘者、是否仍需要确认？             |
+The panel is a small workbench for a repetitive task, so it favours legibility and a calm surface over decoration.
 
-## 改动
+- Light theme is warm off-white paper. Dark theme is deep graphite, not pure black.
+- One teal accent marks primary actions, progress and selection. Warm amber (the `warn` hue) marks caution only: a batch that stopped at its limit, unsaved configuration, the stop-reason notice.
+- Surfaces are layered. The panel is a raised sheet on the page, cards sit one level above it, and soft shadows carry the depth. Shadows are allowed again (the old design banned them).
+- Numbers are large and tabular where they matter (batch counter, statistics, salary). Eyebrow labels in tracked capitals are gone; labels are sentence case.
+- The RunBay (run button, batch counter, progress track, metrics, stream) is the one bold element. Everything else stays quiet.
+- Fonts are local system fonts. Nothing is fetched from a font service, and icons are bundled or inline SVG.
 
-- 明确的产品 h1、可读的中文导航与主题操作；保留键盘漫游标签、帮助模式与现有表单行为。
-- 全局灰阶主题替换原有海军蓝/琥珀装饰，去掉静态阴影、渐变警示条及背景模糊。
-- 数字采用 tabular figures；辅助文字提高到可读尺寸，避免大范围等宽及字距装饰。
-- AI 配置从并排卡片变为横向设置行，小屏幕顺序堆叠，增加个人证据、资料版本、预算、会话事实及岗位准备入口。
-- 去掉屏幕进入动画，避免切换时内容暂时不可见。交互保留焦点、禁用及反馈状态。
-- 去掉内容容器固定最小高度，空日志界面不再人为撑出大面积空白。
-- 小屏幕导航换行、设置字段收敛到单列。岗位卡片评分使用有数值的边框标记。
+## Tokens
 
-## 验证方法与限制
+All colours are literal per theme in `src/assets/main.css`. They are not `var()` references to each other, because a custom property that references another resolves where it is declared and would freeze the dark value into the light shell. Every `-soft` token is an opaque, pre-composited colour. Text and backgrounds behind text must never use alpha, because the e2e contrast audit reads only the rgb channels and asserts they are opaque. Translucency is fine in shadows and borders.
 
-使用 `playwright-cli` 打开本地 HTTP options 页面，检查 1440、768、390 宽度。
-该预览没有扩展 API，诊断项保留加载状态，不能作为运行验证。
-真实挂载验证由仓库自己的离线 `verify-chrome-ui.mjs` 完成：所有招聘站网络请求均为模拟响应或中止，不向真实招聘者发送消息或投递。
-增加可选 `BOSS_UI_CAPTURE=/path`，对五个标签在 1440、768、390 宽度截图并记录 h1、根宽度及页面溢出。
-真实旧版基线来自 `git archive HEAD` 的独立临时目录构建，不覆盖当前改动。
+Use the `-on` token for text that sits on a `-soft` background.
 
-技能静态检查：`node /Users/samshuai/.agents/skills/design-taste-frontend/scripts/lint.mjs --app src/assets src/App.vue src/components`。
-检查结果为 0 FAIL；剩余 WARN 包含真实对话/提示词代码块、覆盖层阴影与保留类名提示，不代表完成了整套视觉 inspector。
-未运行技能默认 inspector：其独立浏览器启动路径不适合扩展的 shadow DOM 及离线 API fixture；使用仓库测试内测量替代，不声称取得 inspector 的 0 FAIL。
+| Token                                                      | Role                                            | Light                | Dark                 |
+| ---------------------------------------------------------- | ----------------------------------------------- | -------------------- | -------------------- |
+| `--cr-bg`                                                  | Panel sheet and page-level backdrop             | `#f5f4f0`            | `#101214`            |
+| `--cr-bg2`                                                 | Recessed backdrop                               | `#ecebe6`            | `#0b0c0e`            |
+| `--cr-surf`                                                | Cards, RunBay, inputs                           | `#ffffff`            | `#16181b`            |
+| `--cr-surf2`                                               | Quiet fills, table headers, hover rows          | `#faf9f6`            | `#1c1f23`            |
+| `--cr-surf3`                                               | Chips, segmented tracks, pressed fills          | `#f1efe9`            | `#252930`            |
+| `--cr-line`                                                | Hairlines                                       | `#e4e1da`            | `#2d3238`            |
+| `--cr-line2`                                               | Stronger borders, empty bars                    | `#cfcbc2`            | `#3d434b`            |
+| `--cr-fg`                                                  | Primary text                                    | `#1b1d1f`            | `#eceef0`            |
+| `--cr-fg2`                                                 | Secondary text                                  | `#44484d`            | `#b6bdc5`            |
+| `--cr-fg3`                                                 | Tertiary text, hints                            | `#5c6167`            | `#9ba3ad`            |
+| `--cr-acc`, `--cr-acc2`                                    | Accent fill, and its hover step                 | `#0f766e`, `#0d655e` | `#2dd4bf`, `#5eead4` |
+| `--cr-acc-ink`                                             | Text on a solid accent, warn or error fill      | `#ffffff`            | `#04201c`            |
+| `--cr-acc-soft`, `--cr-acc-on`                             | Accent tint, and text on it                     | `#e7f1f1`, `#0b625b` | `#193232`, `#2dd4bf` |
+| `--cr-ok`, `--cr-err`, `--cr-info`, `--cr-warn`, `--cr-ai` | Status hues (borders, dots, fills)              | one per hue          | one per hue          |
+| `--cr-*-soft`, `--cr-*-on`                                 | Opaque tint and text colour for each status hue | per hue              | per hue              |
+| `--cr-*-soft2`                                             | Opaque hover tint for soft and subtle buttons   | per hue              | per hue              |
+| `--cr-ok-hover` and the other `--cr-*-hover` tokens        | Opaque hover fill (solid) and hover text (link) | per hue              | per hue              |
+| `--cr-mute-on`                                             | Text on the neutral chip                        | `#44484d`            | `#b6bdc5`            |
+| `--cr-shadow-1`, `--cr-shadow-2`                           | Card elevation, sheet and overlay elevation     | soft drop            | ring plus deep drop  |
+| `--cr-r-sm`, `--cr-r-md`, `--cr-r-lg`                      | Radius 6, 10, 16 px                             | same                 | same                 |
+| `--cr-t-xs` to `--cr-t-xl`                                 | Type scale 11, 12, 13, 15, 22 px                | same                 | same                 |
+| `--cr-ui`, `--cr-zh`, `--cr-num`                           | Font stacks; `--cr-num` with `tabular-nums`     | same                 | same                 |
 
-## 图片复核
+`--ui-*` (Nuxt UI) variables are bridged to these tokens, so semantic Nuxt UI classes such as `bg-default`, `border-default` and `text-highlighted` follow the theme. Alerts and badges in the `subtle` variant are overridden in `wxt.config.ts` to use the opaque soft/on pairs instead of Nuxt UI's translucent tints.
 
-首轮发现并修复三项：规则页进入动画导致截图低透明度；空列表固定高度形成空白；手机主题按钮被挤窄。
-最终检查覆盖五个标签的三个宽度；五个屏幕均不产生页面水平溢出，外壳宽度分别为 1408、736、358px，即两侧各 16px。
-当前版本不含新外部图片、影片或样例用户数据。旧版赞赏图片保留，fixture 中企业头像缺失仅属于测试数据。
-资料证据与会话事实须由用户填写；空状态不伪造已保存资料。
+Token values that the e2e and unit checks read (`:root, #app-root, [data-cr-theme]` selectors, `--ui-bg`, `--ui-text`, `--ui-primary`) must keep their current form. `bun scripts/verify-state-foundations.mjs` checks every text-on-surface pair for at least 4.5:1.
 
-### 最后一轮 app-screen 复核
+Button hover and active states are opaque. `wxt.config.ts` overrides the Nuxt UI button compound variants so that no state uses a translucent `/75` or `/15` fill; text on every state is checked at 4.5:1 in both themes by `bun scripts/verify-state-foundations.mjs`. Solid primary hovers to `--cr-acc2`.
 
-1. 主操作与真实批次进度首先可见；AI 页按模型、能力、证据排列。
-2. 外壳左右各 16px，空日志不再被固定高度撑开；AI 全文较长，使用纵向浏览。
-3. 导航与主按钮用中性色，颜色集中于成功、失败等状态。保留 Boss 标志。
-4. 数字来自现有统计状态；UI 不新增独立计数或推算收益。
-5. 零值保留 0，模型未配置、日志为空和资料未保存均有明确文字。
-6. 无新增图表或独立图例，原批次进度保留数值与语义 progressbar。
-7. 手机页保留短标签导航与顺序设置表单，没有页面级水平滚动。
+The options page (`src/entrypoints/options/style.css`) carries its own small token set with the same values. The BOSS page itself is always light, so `src/entrypoints/boss/inject.css` does not follow the theme: it keeps BOSS's own colours and only applies the teal accent (`#0f766e`) to the filter hover and active text and to `#loader`.
 
-剩余设计限制：AI 证据表单较长；原有关于页支持图片保留；不通过外网加载字体。
-这些不是功能完成声明，运行结果以仓库测试输出为准。
+## Theme modes
 
-### 实测前后对照
+- Modes are `system`, `light` and `dark`. The default is `system`, resolved with `prefers-color-scheme`.
+- The header button cycles system, light, dark. Its `aria-label` contains the visible label and names the next mode, for example `主题：浅色，切换到深色主题`.
+- The choice is stored as `theme` in the `appearance-conf` object (sync storage). Existing installs that already stored `dark` or `light` keep that value as a manual mode. Installs without a stored value follow the system.
+- The panel sets `data-cr-theme` on `.cr-shell`. Overlays are portalled into the shell, so they inherit it.
+- The options page defaults to the system scheme using `light-dark()`. `main.ts` reads `appearance-conf` from `browser.storage.sync` and sets `data-cr-theme` on `<html>` only when the stored value is `light` or `dark`. A missing or unparsable value falls back to the system scheme, and `storage.onChanged` keeps the page in sync.
 
-| 项目                              | 原始 HEAD 基线 | 最终版本    |
-| --------------------------------- | -------------- | ----------- |
-| 1440px 外壳宽度                   | 1408px         | 1408px      |
-| 768px 外壳宽度                    | 736px          | 736px       |
-| 390px 外壳宽度                    | 358px          | 358px       |
-| 页面水平溢出（5 个标签 x 3 宽度） | 0              | 0           |
-| 产品 h1                           | 无             | Boss·Helper |
-| 静止面板阴影                      | 有             | 无          |
-| 小屏幕统计最后一格                | 半行孤立卡片   | 跨整行      |
-| 切换控制台、规则的进入动画        | 有             | 无          |
+## Component rules
 
-最终人工自评（不是 inspector 得分）：信息清晰度 8/10、视觉一致性 8/10、手机适配 7/10、内容密度 7/10。整体 7.5/10。扣分原因是窄屏运行摘要仍偏高、AI 表单需要较多纵向滚动；目前所有功能均可访问，未通过隐藏必要内容换取评分。测量 JSON 和截图保存在本机 `/tmp/boss-ui-before` 与 `/tmp/boss-ui-after`。
+- One focus ring for everything: `outline: 2px solid var(--cr-acc); outline-offset: 2px` on `:focus-visible`. Tabs, section headers and log rows use an inset offset so a clipping container does not hide the ring.
+- Transitions run only on `transform`, `opacity` and colours. There is no `transition: all`, and the `prefers-reduced-motion` block shortens every transition and animation in the panel.
+- Job cards have no transform or margin at rest. They lift only on `:hover` and `:focus-within`. The status strip keeps `background: var(--state-soft)`. `.card-grid` keeps `scrollbar-gutter: stable`.
+- Panel CSS lives in `src/assets/main.css` and `src/assets/components.css`. SFC `<style>` blocks are not loaded into the shadow root.
+- Cautions use `--cr-warn*`; errors use `--cr-err*`; everything else that is coloured is teal.
+- Nuxt UI overlays (modal, slideover), buttons, tabs, alerts and badges are tuned through the `ui()` options in `wxt.config.ts`: `--cr-r-*` radii, `--cr-shadow-2` on overlays and an accent-tinted rule under overlay headers.
+
+## Checking a change
+
+```sh
+bun run check && bun run lint && bun run test
+BOSS_UI_CAPTURE=/path/to/dir bun run test:e2e
+```
+
+`BOSS_UI_CAPTURE` is optional. When set, the e2e run writes screenshots and a `measurements.json` (theme, h1, shell width, overflow, active tab) into that directory:
+
+- `{light,dark}-{1440,768,390}-{tab}.png` for the five tabs.
+- `{light,dark}-{1440,768,390}-overlay-{models,prompt,chat,version}.png` for the model manager, prompt editor, chat drawer and version modal.
+- `{light,dark}-{1440,768,390}-options.png` for the options page under each system scheme, and `forced-{light,dark}-options.png` for a stored theme that differs from the system scheme.
+
+Open the files and look at both themes at all three widths. Without the variable the overlays and options captures do not run, so normal CI behaviour is unchanged. The e2e run also asserts no page overflow at 1024, 800, 512, 320 and 256 px, no duplicate ids, labelled fields, and that job-card colours are opaque and meet 4.5:1 in system and manual modes.
+
+Limits: the moved filter bar and `#loader` sit on Boss-owned markup that the offline fixture does not contain, so they are not screenshot-verified.
+
+## Bundle size
+
+`content.js` inlines the panel CSS and must stay under 2,000,000 bytes.
+
+| Point                                           | `content.js` bytes |
+| ----------------------------------------------- | ------------------ |
+| Baseline before the redesign                    | 1,908,803          |
+| After step 1 (tokens, theme mode)               | 1,909,068          |
+| After step 2 (panel restyle)                    | 1,907,758          |
+| After step 3 (overlays, options page, page CSS) | 1,911,308          |
+
+`content.css` (the page-level `inject.css`) is 3,397 bytes after step 3.

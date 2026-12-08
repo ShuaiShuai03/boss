@@ -9,14 +9,14 @@
   .c-expect-select .expect-list .expect-item:hover,
   .c-expect-select .part-time-expect:hover,
   .c-expect-select .synthesis:hover {
-    color: #0d9ea3 !important;
+    color: #0f766e !important;
   }
 
   .c-expect-select .expect-list .expect-item.active,
   .c-expect-select .part-time-expect.active,
   .c-expect-select .synthesis.active {
     font-weight: 500 !important;
-    color: #0d9ea3 !important;
+    color: #0f766e !important;
   }
 
   .c-expect-select,
@@ -62,8 +62,8 @@
   height: 4.8px;
   display: inline-block;
   position: relative;
-  background: #54f98d;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  background: #0f766e;
+  box-shadow: 0 0 10px #0f766e;
   box-sizing: border-box;
   top: -14px;
   &::after,
@@ -71,7 +71,7 @@
     content: '';
     width: 10px;
     height: 1px;
-    background: #fff;
+    background: #0f766e;
     position: absolute;
     top: 9px;
     right: -2px;
