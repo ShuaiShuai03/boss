@@ -132,7 +132,7 @@ function parseJob(value: unknown): BossPageJobItem | null {
   const encryptBrandId = text(item.encryptBrandId, 500)
   const jobName = text(item.jobName, 1_000)
   const lid = text(item.lid, 500)
-  if (!securityId || !encryptBossId || !encryptJobId || !encryptBrandId || !jobName || !lid) {
+  if (!securityId || !encryptBossId || !encryptJobId || !jobName || !lid) {
     return null
   }
   const gpsValue = objectFields(item.gps)
@@ -242,7 +242,7 @@ export function parseBossPageSnapshot(value: unknown): BossPageSnapshot | null {
   if (!path.startsWith('/web/geek/job')) return null
   const jobs = Array.isArray(snapshot.jobs)
     ? snapshot.jobs
-        .slice(0, MAX_JOBS)
+        .slice(-MAX_JOBS)
         .map(parseJob)
         .filter((job): job is BossPageJobItem => job !== null)
     : []

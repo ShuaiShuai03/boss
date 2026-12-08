@@ -110,7 +110,7 @@ function convertBossZpJobItemToJobData(item: BossPageJobItem): JobData {
 
   return {
     key,
-    duplicateCompanyId: item.encryptBrandId,
+    duplicateCompanyId: item.encryptBrandId || undefined,
     duplicateHrId: item.encryptBossId,
     link: `https://www.zhipin.com/job_detail/${item.encryptJobId}.html`,
     jobName: item.jobName,
@@ -152,7 +152,9 @@ function convertBossZpJobItemToJobData(item: BossPageJobItem): JobData {
 
     // 公司品牌信息
     brand: {
-      link: `https://www.zhipin.com/gongsi/${item.encryptBrandId}.html`,
+      link: item.encryptBrandId
+        ? `https://www.zhipin.com/gongsi/${item.encryptBrandId}.html`
+        : undefined,
       name: item.brandName,
       logo: item.brandLogo,
       scale: item.brandScaleName,

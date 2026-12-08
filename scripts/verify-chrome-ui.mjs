@@ -1243,6 +1243,20 @@ try {
   assert.match(await pausedReason.innerText(), /已手动暂停/)
   await new Promise((resolve) => setTimeout(resolve, 5_500))
   assert.equal(lifecycleSubmissionRequests, 0, 'manual pause must never auto-resume after reload')
+  await pausedHost.locator('.run-bay-run').click()
+  await waitForCondition(
+    () => lifecycleSubmissionRequests === 1,
+    'one submission after manual resume',
+    15_000,
+  )
+  const resumedCheckpoint = await waitForStorage(
+    worker,
+    'local',
+    'boss-helper-workflow-run',
+    (value) => value?.submittedJobKeys?.includes('boss::fixture-job'),
+    10_000,
+  )
+  assert.equal(resumedCheckpoint.batchSubmitted, 1)
   await pausedPage.close()
 
   lifecycleSubmissionRequests = 0

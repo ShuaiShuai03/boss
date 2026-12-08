@@ -746,6 +746,7 @@ export async function useDeliveryWorkflow<C extends HelperContext<C, T, S>, T, S
     let generation = 0
     let promise: Promise<void> | null = null
     promise = (async () => {
+      const generationAtClaim = executionGeneration
       try {
         await refreshRuntimeId()
         runCoordinator.claim.accountId = helper.uid
@@ -759,6 +760,7 @@ export async function useDeliveryWorkflow<C extends HelperContext<C, T, S>, T, S
           helper.conf.defaultFormData.deliveryLimit.value
         const acquired = await runCoordinator.acquire(userInitiated)
         hydrateCheckpoint(runCoordinator.checkpoint)
+        if (executionGeneration !== generationAtClaim) return
         if (userInitiated) manualPauseRequested = false
         if (!acquired) {
           if (runCoordinator.checkpoint?.intent !== 'paused') {
@@ -767,6 +769,7 @@ export async function useDeliveryWorkflow<C extends HelperContext<C, T, S>, T, S
           }
           return
         }
+        if (userInitiated && status.value === 'stop') status.value = 'running'
 
         executionGeneration += 1
         generation = executionGeneration
@@ -774,6 +777,7 @@ export async function useDeliveryWorkflow<C extends HelperContext<C, T, S>, T, S
         startHeartbeat(generation)
         await runExecution(rawDataMap, generation)
       } catch (error) {
+        if (error instanceof WorkflowInterruptedError) return
         status.value = 'recovering'
         recoveryMessage.value = '暂时无法连接扩展恢复服务，返回页面后将重试。'
         logger.warn('认领工作流执行租约失败', normalizeLogError(error))
