@@ -548,6 +548,78 @@ function contrastRatio(foreground, background) {
   return (light + 0.05) / (dark + 0.05)
 }
 
+function assertOpaqueRgb(color, label) {
+  assert.match(color, /^rgb\(\d+, \d+, \d+\)$/, `${label} must render opaque: ${color}`)
+}
+
+async function auditJobCardContrast(host, label) {
+  const statusColors = await host
+    .locator('.card-status')
+    .first()
+    .evaluate((element) => {
+      const style = getComputedStyle(element)
+      return { foreground: style.color, background: style.backgroundColor }
+    })
+  assertOpaqueRgb(statusColors.foreground, `${label} job status text`)
+  assertOpaqueRgb(statusColors.background, `${label} job status background`)
+  assert.ok(
+    contrastRatio(statusColors.foreground, statusColors.background) >= 4.5,
+    `${label} job status contrast is below WCAG AA: ${JSON.stringify(statusColors)}`,
+  )
+  const cardBackground = await host
+    .locator('.job-card')
+    .first()
+    .evaluate((element) => getComputedStyle(element).backgroundColor)
+  assertOpaqueRgb(cardBackground, `${label} job card background`)
+  for (const [selector, name] of [
+    ['.card-tag', 'job tag'],
+    ['.card-salary', 'salary'],
+    ['.company-name', 'company name'],
+    ['.company-addr', 'company address'],
+  ]) {
+    const foreground = await host
+      .locator(selector)
+      .first()
+      .evaluate((element) => getComputedStyle(element).color)
+    assertOpaqueRgb(foreground, `${label} ${name}`)
+    assert.ok(
+      contrastRatio(foreground, cardBackground) >= 4.5,
+      `${label} ${name} contrast is below WCAG AA: ${foreground} on ${cardBackground}`,
+    )
+  }
+}
+
+async function waitForShellTheme(host, theme) {
+  await host.locator(`.cr-shell[data-cr-theme="${theme}"]`).waitFor()
+}
+
+async function auditJobCardContrastInAllThemeModes(page, host) {
+  const toggle = host.locator('.cr-head-theme')
+  assert.equal(await toggle.getAttribute('data-mode'), 'system')
+  for (const scheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await waitForShellTheme(host, scheme)
+    await auditJobCardContrast(host, `system (${scheme})`)
+  }
+  const manualModes = [
+    { mode: 'light', text: '浅色', emulated: 'dark', next: '切换到深色主题' },
+    { mode: 'dark', text: '深色', emulated: 'light', next: '切换到跟随系统主题' },
+  ]
+  for (const { mode, text, emulated, next } of manualModes) {
+    await toggle.click()
+    await page.emulateMedia({ colorScheme: emulated })
+    await waitForShellTheme(host, mode)
+    assert.equal(await toggle.getAttribute('data-mode'), mode)
+    assert.equal((await toggle.innerText()).trim(), text)
+    assert.equal(await toggle.getAttribute('aria-label'), next)
+    await auditJobCardContrast(host, `manual ${mode}`)
+  }
+  await toggle.click()
+  assert.equal(await toggle.getAttribute('data-mode'), 'system')
+  assert.equal((await toggle.innerText()).trim(), '跟随系统')
+  await page.emulateMedia({ colorScheme: null })
+}
+
 try {
   context = await chromium.launchPersistentContext(profilePath, {
     channel: 'chromium',
@@ -733,23 +805,32 @@ try {
     const directory = process.env.BOSS_UI_CAPTURE
     await mkdir(directory, { recursive: true })
     const measurements = []
-    for (const width of [1440, 768, 390]) {
-      await page.setViewportSize({ width, height: 1000 })
-      for (const tab of ['控制台', '规则', 'AI', '日志', '关于']) {
-        await host.getByRole('tab', { name: tab }).click()
-        await page.waitForTimeout(400)
-        await page.screenshot({ path: `${directory}/${width}-${tab}.png`, fullPage: true })
-        measurements.push(
-          await host.locator('.cr-shell').evaluate((root) => ({
-            title: root.querySelector('h1')?.textContent?.trim(),
-            viewport: innerWidth,
-            width: root.getBoundingClientRect().width,
-            overflow: document.documentElement.scrollWidth > innerWidth,
-            tab: root.querySelector('[role=tab][aria-selected=true]')?.textContent?.trim(),
-          })),
-        )
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme })
+      await waitForShellTheme(host, scheme)
+      for (const width of [1440, 768, 390]) {
+        await page.setViewportSize({ width, height: 1000 })
+        for (const tab of ['控制台', '规则', 'AI', '日志', '关于']) {
+          await host.getByRole('tab', { name: tab }).click()
+          await page.waitForTimeout(400)
+          await page.screenshot({
+            path: `${directory}/${scheme}-${width}-${tab}.png`,
+            fullPage: true,
+          })
+          measurements.push(
+            await host.locator('.cr-shell').evaluate((root) => ({
+              theme: root.getAttribute('data-cr-theme'),
+              title: root.querySelector('h1')?.textContent?.trim(),
+              viewport: innerWidth,
+              width: root.getBoundingClientRect().width,
+              overflow: document.documentElement.scrollWidth > innerWidth,
+              tab: root.querySelector('[role=tab][aria-selected=true]')?.textContent?.trim(),
+            })),
+          )
+        }
       }
     }
+    await page.emulateMedia({ colorScheme: null })
     await writeFile(`${directory}/measurements.json`, JSON.stringify(measurements, null, 2))
     await host.getByRole('tab', { name: '控制台' }).click()
     await page.setViewportSize({ width: 1024, height: 900 })
@@ -926,34 +1007,7 @@ try {
   )
   assert.equal(await page.evaluate(() => window.__bossFixture.detailSelections), 0)
 
-  const statusColors = await host.locator('.card-status').evaluate((element) => {
-    const style = getComputedStyle(element)
-    return { foreground: style.color, background: style.backgroundColor }
-  })
-  assert.ok(
-    contrastRatio(statusColors.foreground, statusColors.background) >= 4.5,
-    `Job status contrast is below WCAG AA: ${JSON.stringify(statusColors)}`,
-  )
-  // 卡片底色由主题变量决定，直接读实际计算值，避免把配色硬编码进断言
-  const cardBackground = await host
-    .locator('.job-card')
-    .first()
-    .evaluate((element) => getComputedStyle(element).backgroundColor)
-  for (const [selector, label] of [
-    ['.card-tag', 'job tag'],
-    ['.card-salary', 'salary'],
-    ['.company-name', 'company name'],
-    ['.company-addr', 'company address'],
-  ]) {
-    const foreground = await host
-      .locator(selector)
-      .first()
-      .evaluate((element) => getComputedStyle(element).color)
-    assert.ok(
-      contrastRatio(foreground, cardBackground) >= 4.5,
-      `${label} contrast is below WCAG AA: ${foreground} on ${cardBackground}`,
-    )
-  }
+  await auditJobCardContrastInAllThemeModes(page, host)
 
   await host.getByRole('button', { name: '对话', exact: true }).click()
   await page.evaluate(() => window.__bossFixture.dispatchConversation())

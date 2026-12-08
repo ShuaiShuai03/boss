@@ -4,103 +4,127 @@
 @plugin "@tailwindcss/typography";
 
 /* ---------------------------------------------------------------------------
- * 控制室 Control Room 设计令牌
- *
- * 单一来源：所有颜色都走这一层 CSS 变量，深浅主题只换变量值。
- * 面板运行在 shadow DOM 里，:root 会被 vite-plugin-tailwind-shadowdom 改写成
- * :host；再带上 #app-root 兜底，保证改写前后都能命中。
+ * Precision workbench design tokens.
+ * The panel lives in a shadow root where :root is rewritten to :host, so
+ * #app-root is listed as a fallback. Colour tokens are literal per theme:
+ * a var() inside a custom property resolves where it is declared, so a
+ * reference here would freeze the dark value into the light shell.
+ * Every -soft token is an opaque, pre-composited colour; the e2e contrast
+ * audit reads only the rgb() channels.
  * ------------------------------------------------------------------------ */
 
 :root,
 #app-root {
-  --cr-bg: #000000;
-  --cr-bg2: #000000;
-  --cr-surf: #111111;
-  --cr-surf2: #181818;
-  --cr-surf3: #2a2a2a;
-  --cr-line: #303030;
-  --cr-line2: #444444;
-  --cr-fg: #ffffff;
-  --cr-fg2: #b4b4b4;
-  /* 稿子里的 #66808D 在 --surf2 上只有 3.46:1。眉题、说明文字都用这一档，
-   * 所以提亮到在 surf / surf2 / surf3 三种底色上都过 4.5:1。 */
-  --cr-fg3: #a3a3a3;
-  --cr-acc: #ffffff;
-  --cr-acc2: #dedede;
-  --cr-acc-ink: #111111;
-  --cr-acc-soft: rgb(245 165 36 / 10%);
-  --cr-ok: #4fd98b;
-  --cr-ok-soft: rgb(79 217 139 / 10%);
-  --cr-err: #ff6b5a;
-  --cr-err-soft: rgb(255 107 90 / 10%);
-  --cr-info: #5fb8ff;
-  --cr-info-soft: rgb(95 184 255 / 10%);
-  --cr-ai: #6ccdb6;
-  --cr-ai-soft: rgb(185 139 255 / 10%);
-
-  /* “柔和底 + 同色文字”的状态标记里，文字用 -on 变量。
-   * 深色主题下与主色同值；浅色主题下压暗，保证 4.5:1 对比度。 */
-  --cr-acc-on: var(--cr-acc);
-  --cr-ok-on: var(--cr-ok);
-  --cr-err-on: var(--cr-err);
-  --cr-info-on: var(--cr-info);
-  --cr-ai-on: var(--cr-ai);
-  --cr-mute-on: var(--cr-fg2);
-
-  /* Space Grotesk / Noto Sans SC / JetBrains Mono 若本机可用则优先，
-   * 内容脚本不联网拉取字体，其余情况退回系统字体。 */
   --cr-ui:
-    'Space Grotesk', 'Noto Sans SC', ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
   --cr-zh:
-    'Noto Sans SC', 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
+    'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei',
+    system-ui, sans-serif;
   --cr-mono: var(--cr-zh);
+  --cr-num:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue',
+    'PingFang SC', sans-serif;
+
+  --cr-r-sm: 6px;
+  --cr-r-md: 10px;
+  --cr-r-lg: 16px;
+
+  --cr-t-xs: 11px;
+  --cr-t-sm: 12px;
+  --cr-t-md: 13px;
+  --cr-t-lg: 15px;
+  --cr-t-xl: 22px;
+}
+
+:root,
+#app-root,
+[data-cr-theme='dark'] {
+  --cr-bg: #101214;
+  --cr-bg2: #0b0c0e;
+  --cr-surf: #16181b;
+  --cr-surf2: #1c1f23;
+  --cr-surf3: #252930;
+  --cr-line: #2d3238;
+  --cr-line2: #3d434b;
+  --cr-fg: #eceef0;
+  --cr-fg2: #b6bdc5;
+  --cr-fg3: #9ba3ad;
+
+  --cr-acc: #2dd4bf;
+  --cr-acc2: #5eead4;
+  --cr-acc-ink: #04201c;
+  --cr-acc-soft: #193232;
+  --cr-ok: #4ade80;
+  --cr-ok-soft: #1d3429;
+  --cr-err: #ff8e80;
+  --cr-err-soft: #372929;
+  --cr-info: #7dbdff;
+  --cr-info-soft: #242f3b;
+  --cr-warn: #f5b544;
+  --cr-warn-soft: #352e21;
+  --cr-ai: #bba5ff;
+  --cr-ai-soft: #2d2c3b;
+
+  --cr-acc-on: #2dd4bf;
+  --cr-ok-on: #4ade80;
+  --cr-err-on: #ff8e80;
+  --cr-info-on: #7dbdff;
+  --cr-warn-on: #f5b544;
+  --cr-ai-on: #bba5ff;
+  --cr-mute-on: #b6bdc5;
+
+  --cr-shadow-1: 0 0 0 1px rgb(255 255 255 / 3%), inset 0 1px 0 rgb(255 255 255 / 4%);
+  --cr-shadow-2:
+    0 0 0 1px rgb(255 255 255 / 5%), inset 0 1px 0 rgb(255 255 255 / 6%),
+    0 18px 40px -18px rgb(0 0 0 / 70%);
 }
 
 [data-cr-theme='light'] {
-  --cr-bg: #f0f1ef;
-  --cr-bg2: #e7e9e6;
-  --cr-surf: #fff;
-  --cr-surf2: #f3f6f6;
-  --cr-surf3: #e7ecec;
-  --cr-line: #d3dbdb;
-  --cr-line2: #b4c1c2;
-  --cr-fg: #111111;
-  --cr-fg2: #4e626c;
-  --cr-fg3: #5b6c76;
-  /* 稿子里的浅色琥珀 #B86E06 在白底上只有 3.98:1，改用稿子自己的 --acc2 档。 */
-  --cr-acc: #232723;
-  --cr-acc2: #232723;
-  --cr-acc-ink: #fff;
-  --cr-acc-soft: rgb(184 110 6 / 12%);
-  --cr-ok: #17794c;
-  --cr-ok-soft: rgb(23 121 76 / 12%);
-  --cr-err: #bc3325;
-  --cr-err-soft: rgb(188 51 37 / 12%);
-  --cr-info: #15669f;
-  --cr-info-soft: rgb(21 102 159 / 12%);
-  --cr-ai: #187663;
-  --cr-ai-soft: rgb(108 63 196 / 12%);
+  --cr-bg: #f5f4f0;
+  --cr-bg2: #ecebe6;
+  --cr-surf: #ffffff;
+  --cr-surf2: #faf9f6;
+  --cr-surf3: #f1efe9;
+  --cr-line: #e4e1da;
+  --cr-line2: #cfcbc2;
+  --cr-fg: #1b1d1f;
+  --cr-fg2: #44484d;
+  --cr-fg3: #5c6167;
 
-  --cr-acc-on: #232723;
-  --cr-ok-on: #10603c;
-  --cr-err-on: #96271b;
-  --cr-info-on: #124f7c;
-  --cr-ai-on: #165e50;
-  --cr-mute-on: var(--cr-fg2);
+  --cr-acc: #0f766e;
+  --cr-acc2: #0d655e;
+  --cr-acc-ink: #ffffff;
+  --cr-acc-soft: #e7f1f1;
+  --cr-ok: #16703a;
+  --cr-ok-soft: #e8f1eb;
+  --cr-err: #b3301f;
+  --cr-err-soft: #f7eae9;
+  --cr-info: #1d5bc8;
+  --cr-info-soft: #e8effa;
+  --cr-warn: #99480a;
+  --cr-warn-soft: #f5ede7;
+  --cr-ai: #6a3cc4;
+  --cr-ai-soft: #f0ecf9;
+
+  --cr-acc-on: #0b625b;
+  --cr-ok-on: #116631;
+  --cr-err-on: #a8291a;
+  --cr-info-on: #1a51b3;
+  --cr-warn-on: #924208;
+  --cr-ai-on: #5f33b8;
+  --cr-mute-on: #44484d;
+
+  --cr-shadow-1: 0 1px 2px rgb(27 29 31 / 6%), 0 1px 1px rgb(27 29 31 / 4%);
+  --cr-shadow-2:
+    0 1px 2px rgb(27 29 31 / 5%), 0 6px 16px -6px rgb(27 29 31 / 10%),
+    0 24px 48px -24px rgb(27 29 31 / 18%);
 }
 
 /* ---------------------------------------------------------------------------
- * Nuxt UI 桥接层
- *
- * Nuxt UI 4 的组件全部读 --ui-* 变量，把它们指到上面的控制室令牌，
- * 所有 UButton / UModal / UTable / USlideover 就自动进入同一套配色。
- *
- * 注意选择器必须包含 [data-cr-theme]：自定义属性是在“声明它的那个元素”上
- * 完成 var() 求值的，求值结果再往下继承。浅色令牌声明在带 data-cr-theme 的
- * 外壳上，如果桥接层只写在 :host 上，--ui-bg 会在 :host 上被解析成深色值并
- * 一路继承下去，导致切到浅色后所有 Nuxt UI 组件仍是深色。
+ * Nuxt UI bridge. Declared on [data-cr-theme] as well as :root because a
+ * var() resolves on the declaring element; on :host alone --ui-bg would
+ * resolve dark and inherit into the light shell.
  * ------------------------------------------------------------------------ */
 
 :root,
@@ -130,92 +154,92 @@
   --ui-secondary: var(--cr-ai);
   --ui-success: var(--cr-ok);
   --ui-info: var(--cr-info);
-  --ui-warning: var(--cr-acc);
+  --ui-warning: var(--cr-warn);
   --ui-error: var(--cr-err);
 
-  --ui-color-primary-50: #fff8ec;
-  --ui-color-primary-100: #ffeccb;
-  --ui-color-primary-200: #ffd894;
-  --ui-color-primary-300: #dedede;
-  --ui-color-primary-400: #ffffff;
-  --ui-color-primary-500: #e08f0f;
-  --ui-color-primary-600: #b86e06;
-  --ui-color-primary-700: #232723;
-  --ui-color-primary-800: #232723;
-  --ui-color-primary-900: #663c12;
-  --ui-color-primary-950: #3b2007;
+  --ui-color-primary-50: #f0fdfa;
+  --ui-color-primary-100: #ccfbf1;
+  --ui-color-primary-200: #99f6e4;
+  --ui-color-primary-300: #5eead4;
+  --ui-color-primary-400: #2dd4bf;
+  --ui-color-primary-500: #14b8a6;
+  --ui-color-primary-600: #0d9488;
+  --ui-color-primary-700: #0f766e;
+  --ui-color-primary-800: #115e59;
+  --ui-color-primary-900: #134e4a;
+  --ui-color-primary-950: #042f2e;
 
-  --ui-color-secondary-50: #f6f1ff;
-  --ui-color-secondary-100: #ede4ff;
-  --ui-color-secondary-200: #dcccff;
-  --ui-color-secondary-300: #c7a9ff;
-  --ui-color-secondary-400: #6ccdb6;
-  --ui-color-secondary-500: #a066f5;
-  --ui-color-secondary-600: #8b47e3;
-  --ui-color-secondary-700: #187663;
-  --ui-color-secondary-800: #5c36a2;
-  --ui-color-secondary-900: #4c2f84;
-  --ui-color-secondary-950: #2f1a59;
+  --ui-color-secondary-50: #f5f3ff;
+  --ui-color-secondary-100: #ede9fe;
+  --ui-color-secondary-200: #ddd6fe;
+  --ui-color-secondary-300: #c4b5fd;
+  --ui-color-secondary-400: #a78bfa;
+  --ui-color-secondary-500: #8b5cf6;
+  --ui-color-secondary-600: #7c3aed;
+  --ui-color-secondary-700: #6d28d9;
+  --ui-color-secondary-800: #5b21b6;
+  --ui-color-secondary-900: #4c1d95;
+  --ui-color-secondary-950: #2e1065;
 
-  --ui-color-success-50: #ecfdf3;
-  --ui-color-success-100: #d2f9e1;
-  --ui-color-success-200: #a7f0c6;
-  --ui-color-success-300: #6fe3a6;
-  --ui-color-success-400: #4fd98b;
-  --ui-color-success-500: #22c26e;
-  --ui-color-success-600: #16a05a;
-  --ui-color-success-700: #17794c;
-  --ui-color-success-800: #145f3e;
-  --ui-color-success-900: #114e35;
-  --ui-color-success-950: #052e1d;
+  --ui-color-success-50: #f0fdf4;
+  --ui-color-success-100: #dcfce7;
+  --ui-color-success-200: #bbf7d0;
+  --ui-color-success-300: #86efac;
+  --ui-color-success-400: #4ade80;
+  --ui-color-success-500: #22c55e;
+  --ui-color-success-600: #16a34a;
+  --ui-color-success-700: #15803d;
+  --ui-color-success-800: #166534;
+  --ui-color-success-900: #14532d;
+  --ui-color-success-950: #052e16;
 
-  --ui-color-info-50: #eff8ff;
-  --ui-color-info-100: #dbeeff;
-  --ui-color-info-200: #bee1ff;
-  --ui-color-info-300: #8fcdff;
-  --ui-color-info-400: #5fb8ff;
-  --ui-color-info-500: #369bf5;
-  --ui-color-info-600: #1f7cd8;
-  --ui-color-info-700: #1a63ae;
-  --ui-color-info-800: #1b5389;
-  --ui-color-info-900: #1c476f;
-  --ui-color-info-950: #132c46;
+  --ui-color-info-50: #eff6ff;
+  --ui-color-info-100: #dbeafe;
+  --ui-color-info-200: #bfdbfe;
+  --ui-color-info-300: #93c5fd;
+  --ui-color-info-400: #60a5fa;
+  --ui-color-info-500: #3b82f6;
+  --ui-color-info-600: #2563eb;
+  --ui-color-info-700: #1d4ed8;
+  --ui-color-info-800: #1e40af;
+  --ui-color-info-900: #1e3a8a;
+  --ui-color-info-950: #172554;
 
-  --ui-color-warning-50: #fff8ec;
-  --ui-color-warning-100: #ffeccb;
-  --ui-color-warning-200: #ffd894;
-  --ui-color-warning-300: #dedede;
-  --ui-color-warning-400: #ffffff;
-  --ui-color-warning-500: #e08f0f;
-  --ui-color-warning-600: #b86e06;
-  --ui-color-warning-700: #232723;
-  --ui-color-warning-800: #232723;
-  --ui-color-warning-900: #663c12;
-  --ui-color-warning-950: #3b2007;
+  --ui-color-warning-50: #fffbeb;
+  --ui-color-warning-100: #fef3c7;
+  --ui-color-warning-200: #fde68a;
+  --ui-color-warning-300: #fcd34d;
+  --ui-color-warning-400: #fbbf24;
+  --ui-color-warning-500: #f59e0b;
+  --ui-color-warning-600: #d97706;
+  --ui-color-warning-700: #b45309;
+  --ui-color-warning-800: #92400e;
+  --ui-color-warning-900: #78350f;
+  --ui-color-warning-950: #451a03;
 
-  --ui-color-error-50: #fff1ef;
-  --ui-color-error-100: #ffe0dc;
-  --ui-color-error-200: #ffc5be;
-  --ui-color-error-300: #ff9e92;
-  --ui-color-error-400: #ff6b5a;
-  --ui-color-error-500: #f04434;
-  --ui-color-error-600: #d02e20;
-  --ui-color-error-700: #ab2618;
-  --ui-color-error-800: #8d2317;
-  --ui-color-error-900: #75231a;
-  --ui-color-error-950: #400e08;
+  --ui-color-error-50: #fef2f2;
+  --ui-color-error-100: #fee2e2;
+  --ui-color-error-200: #fecaca;
+  --ui-color-error-300: #fca5a5;
+  --ui-color-error-400: #f87171;
+  --ui-color-error-500: #ef4444;
+  --ui-color-error-600: #dc2626;
+  --ui-color-error-700: #b91c1c;
+  --ui-color-error-800: #991b1b;
+  --ui-color-error-900: #7f1d1d;
+  --ui-color-error-950: #450a0a;
 
-  --ui-color-neutral-50: #f3f6f6;
-  --ui-color-neutral-100: #e7ecec;
-  --ui-color-neutral-200: #d3dbdb;
-  --ui-color-neutral-300: #b4c1c2;
-  --ui-color-neutral-400: #7e9099;
-  --ui-color-neutral-500: #66808d;
-  --ui-color-neutral-600: #4e626c;
-  --ui-color-neutral-700: #444444;
-  --ui-color-neutral-800: #303030;
-  --ui-color-neutral-900: #181818;
-  --ui-color-neutral-950: #000000;
+  --ui-color-neutral-50: #faf9f6;
+  --ui-color-neutral-100: #f1efe9;
+  --ui-color-neutral-200: #e4e1da;
+  --ui-color-neutral-300: #cfcbc2;
+  --ui-color-neutral-400: #8f949a;
+  --ui-color-neutral-500: #6b7076;
+  --ui-color-neutral-600: #4f545a;
+  --ui-color-neutral-700: #3d434b;
+  --ui-color-neutral-800: #2d3238;
+  --ui-color-neutral-900: #1c1f23;
+  --ui-color-neutral-950: #101214;
 }
 
 @theme {
@@ -386,8 +410,8 @@ body {
   }
 
   .cr-nav .cr-badge[data-tone='warn'] {
-    background: var(--cr-acc-soft);
-    color: var(--cr-acc);
+    background: var(--cr-warn-soft);
+    color: var(--cr-warn-on);
   }
 
   .cr-nav .cr-badge[data-tone='ai'] {
@@ -582,7 +606,7 @@ body {
     align-items: center;
     gap: 8px;
     padding: 9px 14px;
-    background: var(--cr-surf3);
+    background: var(--state-soft);
     border-bottom: 1px solid var(--cr-line);
     font: 700 10px/1 var(--cr-mono);
     letter-spacing: 0.14em;

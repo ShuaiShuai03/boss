@@ -18,7 +18,15 @@ import Version from '@/components/Menu/Version.vue'
 import RunBay from '@/components/RunBay.vue'
 import Filter from '@/components/Tabs/Filter.vue'
 import Statistics from '@/components/Tabs/Statistics.vue'
-import { useConf, appearanceConf, crTheme, toggleCrTheme } from '@/composables/conf'
+import {
+  useConf,
+  appearanceConf,
+  crTheme,
+  nextThemeMode,
+  themeMode,
+  toggleCrTheme,
+  type ThemeMode,
+} from '@/composables/conf'
 import { ExtStorage } from '@/message'
 
 import { useHelper, VITE_VERSION } from './composables/useHelper'
@@ -41,6 +49,16 @@ const onboardingComplete = useStorageAsync(
 
 const theme = crTheme
 const toggleTheme = toggleCrTheme
+const THEME_MODE_LABELS: Record<ThemeMode, string> = {
+  system: '跟随系统',
+  light: '浅色',
+  dark: '深色',
+}
+const themeModeLabel = computed(() => THEME_MODE_LABELS[themeMode.value])
+const nextThemeModeLabel = computed(() => {
+  const next = nextThemeMode(themeMode.value)
+  return next === 'system' ? '切换到跟随系统主题' : `切换到${THEME_MODE_LABELS[next]}主题`
+})
 
 const enabledAiCount = computed(
   () =>
@@ -368,11 +386,34 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="cr-b cr-head-theme"
-              :aria-label="theme === 'dark' ? '切换到浅色主题' : '切换到深色主题'"
-              data-help="控制室配色，深浅两套主题共用同一份变量。"
+              :aria-label="nextThemeModeLabel"
+              :data-mode="themeMode"
+              data-help="主题：跟随系统、浅色、深色依次切换。"
               @click="toggleTheme"
             >
-              {{ theme === 'dark' ? '浅色主题' : '深色主题' }}
+              <svg
+                class="cr-head-theme-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <template v-if="themeMode === 'system'">
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M8 21h8M12 17v4" />
+                </template>
+                <template v-else-if="themeMode === 'light'">
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"
+                  />
+                </template>
+                <path v-else d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              {{ themeModeLabel }}
             </button>
           </header>
 

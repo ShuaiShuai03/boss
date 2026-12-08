@@ -39,7 +39,7 @@ const ticks = computed(() => {
 })
 
 const live = computed(() => {
-  if (batchFull.value) return { color: 'var(--cr-acc)', label: 'PAUSED · 已达上限' }
+  if (batchFull.value) return { color: 'var(--cr-warn-on)', label: 'PAUSED · 已达上限' }
   if (status.value === 'recovering')
     return { color: 'var(--cr-info)', label: 'RECOVERING · 恢复中' }
   if (status.value === 'error') return { color: 'var(--cr-err)', label: 'ERROR · 已中断' }
@@ -85,7 +85,7 @@ const today = ctx.statistics.todayData
 /** 实时流水直接复用日志流，最新的在最上面。 */
 const streamTone = {
   success: { tag: 'OK', color: 'var(--cr-ok-on)' },
-  warning: { tag: 'SKIP', color: 'var(--cr-acc-on)' },
+  warning: { tag: 'SKIP', color: 'var(--cr-warn-on)' },
   danger: { tag: 'ERR', color: 'var(--cr-err-on)' },
   info: { tag: 'INFO', color: 'var(--cr-info-on)' },
 } as const

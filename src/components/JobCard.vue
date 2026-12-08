@@ -37,7 +37,7 @@ const scoreRing = computed(() => {
   return {
     value,
     deg: `${Math.round(clamped * 3.6)}deg`,
-    color: value >= 70 ? 'var(--cr-ok)' : value >= 30 ? 'var(--cr-acc)' : 'var(--cr-err)',
+    color: value >= 70 ? 'var(--cr-ok)' : value >= 30 ? 'var(--cr-warn)' : 'var(--cr-err)',
   }
 })
 
@@ -55,7 +55,7 @@ function getActiveTimeType(job: JobData): 'success' | 'warning' | 'error' {
 
 const activityPalette = {
   success: { color: 'var(--cr-ok-on)', soft: 'var(--cr-ok-soft)' },
-  warning: { color: 'var(--cr-acc-on)', soft: 'var(--cr-acc-soft)' },
+  warning: { color: 'var(--cr-warn-on)', soft: 'var(--cr-warn-soft)' },
   error: { color: 'var(--cr-err-on)', soft: 'var(--cr-err-soft)' },
 } as const
 
