@@ -39,6 +39,16 @@ npm run test:security
 
 The CI workflow runs typecheck, lint, tests, three browser builds, built artifact verification, Chrome fixture E2E, bridge security isolation and Chrome packaging. Node 24 and Bun 1.3.14 are explicit. Browser-specific runtime coverage is Chrome; Firefox and Edge are build-verified only. See [UI upgrade](ui-upgrade.md) for visual QA scope and the design inspector limitation.
 
+## Live check on zhipin.com (2026-12-08)
+
+A supervised run on `/web/geek/jobs` with the user's own account sent real applications. It surfaced three defects, now fixed: the page snapshot kept the oldest 100 jobs instead of the newest after infinite scroll, proxy jobs without `encryptBrandId` were dropped, and 开始 did not resume after a manual pause.
+
+Verified live: panel mount and SPA remount, the snapshot fixes, manual pause and resume, recovery after a page reload mid-run, and real sends.
+
+Not verified live: the background/foreground tab result (never read back), paging during a real run, the 120-per-run limit and platform popups, and console errors (the site's anti-devtools trap blocks DevTools; check the extension card's Errors page instead).
+
+Known and not fixed: after an extension reload the old content script stays orphaned in open tabs (WXT `ctx.onInvalidated` is unused in `src/entrypoints/content.ts`), and `view_mount` can see an empty job list after a site-forced SPA navigation.
+
 ## Operational boundaries
 
 Switching the platform account invalidates active account-bound work. Refresh after an account switch to initialize statistics for the new identity. Legacy data without reliable account ownership stays unimported rather than being assigned to the current account. Local storage is not encrypted. Sending remains a deliberate user action; evidence checks do not authorize automatic conversation sends.

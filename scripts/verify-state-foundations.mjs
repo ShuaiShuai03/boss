@@ -133,6 +133,28 @@ assert.deepEqual(sanitizedPageSnapshot?.page, { page: 1, pageSize: 15 })
 assert.equal(sanitizedPageSnapshot?.hasMore, false)
 assert.equal('token' in (sanitizedPageSnapshot?.user ?? {}), false)
 assert.doesNotMatch(JSON.stringify(sanitizedPageSnapshot), /must-not-cross/)
+const snapshotJob = (index, overrides = {}) => ({
+  securityId: `security-${index}`,
+  encryptBossId: `boss-${index}`,
+  encryptJobId: `job-${index}`,
+  encryptBrandId: `brand-${index}`,
+  jobName: `岗位 ${index}`,
+  lid: `lid-${index}`,
+  ...overrides,
+})
+const appendedPageSnapshot = parseBossPageSnapshot({
+  path: '/web/geek/jobs',
+  user: {},
+  jobs: [
+    ...Array.from({ length: 101 }, (_, index) => snapshotJob(index)),
+    snapshotJob(101, { encryptBrandId: '', proxyJob: 1 }),
+  ],
+  page: { page: 7, pageSize: 15 },
+})
+assert.equal(appendedPageSnapshot?.jobs.length, 100)
+assert.equal(appendedPageSnapshot?.jobs[0].encryptJobId, 'job-2')
+assert.equal(appendedPageSnapshot?.jobs.at(-1).encryptJobId, 'job-101')
+assert.equal(appendedPageSnapshot?.jobs.at(-1).encryptBrandId, '')
 let observedAiRequest
 const modelServer = Bun.serve({
   hostname: '127.0.0.1',

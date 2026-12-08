@@ -65,7 +65,7 @@ function collectBossSnapshotInMain() {
     user,
     jobs:
       'jobList' in pageRecord && Array.isArray(pageRecord.jobList)
-        ? pageRecord.jobList.slice(0, 100)
+        ? pageRecord.jobList.slice(-100)
         : [],
     page:
       'pageVo' in pageRecord && pageRecord.pageVo && typeof pageRecord.pageVo === 'object'

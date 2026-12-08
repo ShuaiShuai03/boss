@@ -74,6 +74,8 @@ assert.match(pageOperations, /collectBossSnapshotInMain/)
 assert.match(pageOperations, /changeBossPageInMain/)
 assert.match(pageOperations, /selectBossJobInMain/)
 assert.match(pageOperations, /sendBossChatInMain/)
+assert.match(pageOperations, /jobList\.slice\(-100\)/)
+assert.doesNotMatch(pageOperations, /jobList\.slice\(0,/)
 
 const protobuf = read('src/composables/useWebSocket/protobuf.ts')
 assert.match(protobuf, /bossPageGateway\.sendChat/)
