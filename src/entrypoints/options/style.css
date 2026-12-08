@@ -1,34 +1,60 @@
-/* 控制室 Control Room · 扩展设置页
- *
- * 这里是独立的扩展页面，拿不到面板里的 Tailwind 层，所以令牌单独抄一份，
- * 取值与 src/assets/main.css 的 --cr-* 保持一致。不联网拉字体。 */
+/* Standalone extension page: it cannot share the panel's Tailwind layer, so the
+ * --cr-* tokens are repeated here with the same values as src/assets/main.css.
+ * Colours resolve through light-dark(): the system scheme by default, and
+ * data-cr-theme on <html> forces one (set from the stored appearance config). */
 
 :root {
-  --cr-bg2: #000000;
-  --cr-surf: #111111;
-  --cr-surf2: #181818;
-  --cr-surf3: #2a2a2a;
-  --cr-line: #303030;
-  --cr-line2: #444444;
-  --cr-fg: #ffffff;
-  --cr-fg2: #b4b4b4;
-  /* 与 main.css 同步：稿子的 #66808D 在 --surf2 上只有 3.46:1 */
-  --cr-fg3: #a3a3a3;
-  --cr-acc: #ffffff;
-  --cr-acc-ink: #111111;
-  --cr-acc-soft: rgb(245 165 36 / 10%);
-  --cr-ok: #4fd98b;
-  --cr-err: #ff6b5a;
-  --cr-err-soft: rgb(255 107 90 / 10%);
+  color-scheme: light dark;
+
+  --cr-bg: light-dark(#f5f4f0, #101214);
+  --cr-surf: light-dark(#ffffff, #16181b);
+  --cr-surf2: light-dark(#faf9f6, #1c1f23);
+  --cr-surf3: light-dark(#f1efe9, #252930);
+  --cr-line: light-dark(#e4e1da, #2d3238);
+  --cr-line2: light-dark(#cfcbc2, #3d434b);
+  --cr-fg: light-dark(#1b1d1f, #eceef0);
+  --cr-fg2: light-dark(#44484d, #b6bdc5);
+  --cr-fg3: light-dark(#5c6167, #9ba3ad);
+
+  --cr-acc: light-dark(#0f766e, #2dd4bf);
+  --cr-acc2: light-dark(#0d655e, #5eead4);
+  --cr-acc-ink: light-dark(#ffffff, #04201c);
+  --cr-acc-soft: light-dark(#e7f1f1, #193232);
+  --cr-acc-on: light-dark(#0b625b, #2dd4bf);
+  --cr-ok: light-dark(#16703a, #4ade80);
+  --cr-ok-soft: light-dark(#e8f1eb, #1d3429);
+  --cr-ok-on: light-dark(#116631, #4ade80);
+  --cr-err: light-dark(#b3301f, #ff8e80);
+  --cr-err-soft: light-dark(#f7eae9, #372929);
+  --cr-err-on: light-dark(#a8291a, #ff8e80);
+  --cr-warn: light-dark(#99480a, #f5b544);
+  --cr-warn-on: light-dark(#924208, #f5b544);
+
+  --cr-r-sm: 6px;
+  --cr-r-md: 10px;
+  --cr-r-lg: 16px;
+
+  --cr-shadow-1:
+    0 1px 2px light-dark(rgb(27 29 31 / 6%), transparent),
+    0 0 0 1px light-dark(transparent, rgb(255 255 255 / 3%));
+  --cr-shadow-2:
+    0 1px 2px light-dark(rgb(27 29 31 / 5%), transparent),
+    0 0 0 1px light-dark(transparent, rgb(255 255 255 / 5%)),
+    0 24px 48px -24px light-dark(rgb(27 29 31 / 18%), rgb(0 0 0 / 70%));
 
   --cr-ui:
-    'Space Grotesk', 'Noto Sans SC', ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
   --cr-zh:
-    'Noto Sans SC', 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
-  --cr-mono: var(--cr-zh);
+    'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei',
+    system-ui, sans-serif;
+}
 
+:root[data-cr-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-cr-theme='dark'] {
   color-scheme: dark;
 }
 
@@ -39,7 +65,7 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--cr-bg2);
+  background: var(--cr-bg);
   color: var(--cr-fg);
   font-family: var(--cr-zh);
   -webkit-font-smoothing: antialiased;
@@ -62,33 +88,19 @@ body {
   padding: 56px 28px 80px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
-/* Hero -------------------------------------------------------------------- */
-
 .hero {
-  position: relative;
   display: grid;
   grid-template-columns: 1.25fr 1fr;
   gap: 32px;
   align-items: center;
   padding: 36px;
   border: 1px solid var(--cr-line);
-  border-radius: 16px;
+  border-radius: var(--cr-r-lg);
   background: var(--cr-surf);
-  overflow: hidden;
-}
-
-.hazard {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: var(--cr-line2);
-  background-size: 28.3px 28.3px;
-  animation: cr-hazard 2.4s linear infinite;
+  box-shadow: var(--cr-shadow-2);
 }
 
 .hero-copy {
@@ -99,15 +111,8 @@ body {
 
 .eyebrow {
   margin: 0;
-  color: var(--cr-acc);
-  font: 500 10px/1 var(--cr-mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.eyebrow-muted {
   color: var(--cr-fg3);
-  letter-spacing: 0.16em;
+  font: 500 13px/1.4 var(--cr-zh);
 }
 
 .hero h1 {
@@ -137,11 +142,15 @@ body {
   align-items: center;
   gap: 9px;
   padding: 15px 22px;
-  border-radius: 10px;
+  border-radius: var(--cr-r-md);
   cursor: pointer;
   font: 600 15px/1 var(--cr-zh);
   text-decoration: none;
-  transition: all 0.16s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .btn:focus-visible {
@@ -156,11 +165,11 @@ body {
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
+  background: var(--cr-acc2);
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(1px) scale(0.985);
 }
 
 .btn-primary:disabled {
@@ -168,20 +177,17 @@ body {
   opacity: 0.6;
 }
 
-.btn-arrow {
-  font-family: var(--cr-mono);
-}
-
 .btn-ghost {
   padding: 15px 20px;
   border: 1px solid var(--cr-line2);
-  background: transparent;
+  background: var(--cr-surf);
+  box-shadow: var(--cr-shadow-1);
   color: var(--cr-fg2);
   font-weight: 500;
 }
 
 .btn-ghost:hover {
-  border-color: var(--cr-fg3);
+  background: var(--cr-surf3);
   color: var(--cr-fg);
 }
 
@@ -189,10 +195,8 @@ body {
   min-height: 1.2rem;
   margin: 0;
   color: var(--cr-fg3);
-  font: 400 12px/1.5 var(--cr-zh);
+  font: 400 13px/1.5 var(--cr-zh);
 }
-
-/* Diagnostics ------------------------------------------------------------- */
 
 .diagnostics {
   display: flex;
@@ -215,7 +219,7 @@ body {
   gap: 11px;
   padding: 13px 15px;
   border: 1px solid var(--cr-line);
-  border-radius: 10px;
+  border-radius: var(--cr-r-md);
   background: var(--cr-surf2);
 }
 
@@ -235,27 +239,24 @@ body {
 .diag-state {
   margin-left: auto;
   color: var(--cr-fg3);
-  font: 600 10px/1 var(--cr-mono);
-  letter-spacing: 0.1em;
+  font: 600 12px/1 var(--cr-zh);
   white-space: nowrap;
-}
-
-.diag-row[data-tone='ok'] .diag-dot,
-.diag-row[data-tone='ok'] .diag-state {
-  background: none;
-  color: var(--cr-ok);
 }
 
 .diag-row[data-tone='ok'] .diag-dot {
   background: var(--cr-ok);
 }
 
+.diag-row[data-tone='ok'] .diag-state {
+  color: var(--cr-ok-on);
+}
+
 .diag-row[data-tone='warn'] .diag-dot {
-  background: var(--cr-acc);
+  background: var(--cr-warn);
 }
 
 .diag-row[data-tone='warn'] .diag-state {
-  color: var(--cr-acc);
+  color: var(--cr-warn-on);
 }
 
 .diag-row[data-tone='error'] .diag-dot {
@@ -263,10 +264,8 @@ body {
 }
 
 .diag-row[data-tone='error'] .diag-state {
-  color: var(--cr-err);
+  color: var(--cr-err-on);
 }
-
-/* Steps ------------------------------------------------------------------- */
 
 .steps-section {
   display: flex;
@@ -292,22 +291,21 @@ body {
   gap: 11px;
   padding: 22px;
   border: 1px solid var(--cr-line);
-  border-radius: 13px;
+  border-radius: var(--cr-r-md);
   background: var(--cr-surf);
-  transition:
-    border-color 0.2s ease,
-    transform 0.2s ease;
-}
-
-.step:hover {
-  border-color: var(--cr-acc);
-  transform: translateY(-2px);
+  box-shadow: var(--cr-shadow-1);
 }
 
 .step-num {
-  color: transparent;
-  font: 700 28px/1 var(--cr-mono);
-  -webkit-text-stroke: 1px var(--cr-acc);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--cr-r-sm);
+  background: var(--cr-acc-soft);
+  color: var(--cr-acc-on);
+  font: 700 12px/1 var(--cr-zh);
+  font-variant-numeric: tabular-nums;
 }
 
 .step h3 {
@@ -323,8 +321,6 @@ body {
   text-wrap: pretty;
 }
 
-/* Lower panels ------------------------------------------------------------ */
-
 .lower {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -334,8 +330,9 @@ body {
 .panel {
   padding: 24px;
   border: 1px solid var(--cr-line);
-  border-radius: 13px;
+  border-radius: var(--cr-r-md);
   background: var(--cr-surf);
+  box-shadow: var(--cr-shadow-1);
 }
 
 .panel h2 {
@@ -363,17 +360,17 @@ body {
 
 .trouble span {
   flex: 0 0 auto;
-  color: var(--cr-acc);
-  font-family: var(--cr-mono);
+  color: var(--cr-acc-on);
 }
 
 .panel-risk {
   border-color: var(--cr-err);
   background: var(--cr-err-soft);
+  box-shadow: none;
 }
 
 .panel-risk h2 {
-  color: var(--cr-err);
+  color: var(--cr-err-on);
 }
 
 .panel-risk p {
@@ -381,12 +378,6 @@ body {
   color: var(--cr-fg2);
   font: 400 13px/1.75 var(--cr-zh);
   text-wrap: pretty;
-}
-
-@keyframes cr-hazard {
-  to {
-    background-position: 56px 0;
-  }
 }
 
 @media (max-width: 860px) {
@@ -404,6 +395,16 @@ body {
   }
 }
 
+@media (min-width: 600px) and (max-width: 860px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .step {
+    padding: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -411,29 +412,5 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition: none !important;
-  }
-}
-
-.eyebrow,
-.step-num {
-  display: none;
-}
-.hero {
-  border: 0;
-}
-.diag-state {
-  font-size: 12px;
-  letter-spacing: normal;
-}
-.step:hover {
-  transform: none;
-}
-
-@media (min-width: 600px) and (max-width: 860px) {
-  .steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .step {
-    padding: 16px;
   }
 }

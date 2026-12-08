@@ -79,7 +79,7 @@ export async function delay(s: number, isStopped?: () => boolean, signal?: Abort
 // 加载进度条
 export function loader({
   ms = 10000,
-  color = '#54f98d',
+  color,
   onDone = () => {},
   isStopped = () => false,
 }: {
@@ -95,7 +95,7 @@ export function loader({
     document.querySelector('#header')?.appendChild(l)
     load = l
   }
-  load.style.background = color
+  if (color) load.style.background = color
   if (delayLoadId != null) {
     cancelAnimationFrame(delayLoadId)
     delayLoadId = undefined

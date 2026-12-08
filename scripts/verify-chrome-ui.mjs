@@ -593,30 +593,113 @@ async function waitForShellTheme(host, theme) {
   await host.locator(`.cr-shell[data-cr-theme="${theme}"]`).waitFor()
 }
 
+async function settleMediaChange(page) {
+  for (let frame = 0; frame < 2; frame += 1) {
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
+  }
+}
+
+async function assertShellTheme(host, theme, label) {
+  const shell = host.locator('.cr-shell')
+  assert.equal(await shell.getAttribute('data-cr-theme'), theme, `${label} shell theme`)
+  assert.equal(
+    await shell.evaluate((element) => element.classList.contains('dark')),
+    theme === 'dark',
+    `${label} shell must carry the dark class exactly when the theme is dark`,
+  )
+}
+
+async function readJobCardBackground(host) {
+  return host
+    .locator('.job-card')
+    .first()
+    .evaluate((element) => getComputedStyle(element).backgroundColor)
+}
+
+async function readChatPanelBackground(host, label) {
+  await host.getByRole('button', { name: '对话', exact: true }).click()
+  const panel = host.getByRole('dialog')
+  await panel.waitFor()
+  const background = await panel.evaluate((element) => getComputedStyle(element).backgroundColor)
+  assertOpaqueRgb(background, `${label} chat panel background`)
+  await host
+    .getByRole('button', { name: '对话', exact: true })
+    .evaluate((element) => element.click())
+  await panel.waitFor({ state: 'hidden' })
+  return background
+}
+
 async function auditJobCardContrastInAllThemeModes(page, host) {
   const toggle = host.locator('.cr-head-theme')
   assert.equal(await toggle.getAttribute('data-mode'), 'system')
+  assert.equal(await toggle.getAttribute('aria-label'), '主题：跟随系统，切换到浅色主题')
+  const cardBackgrounds = {}
+  const chatBackgrounds = {}
   for (const scheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: scheme })
     await waitForShellTheme(host, scheme)
+    await assertShellTheme(host, scheme, `system (${scheme})`)
     await auditJobCardContrast(host, `system (${scheme})`)
+    cardBackgrounds[scheme] = await readJobCardBackground(host)
+    chatBackgrounds[scheme] = await readChatPanelBackground(host, `system (${scheme})`)
   }
+  assert.notEqual(
+    cardBackgrounds.dark,
+    cardBackgrounds.light,
+    'job card background must differ between themes',
+  )
+  assert.notEqual(
+    chatBackgrounds.dark,
+    chatBackgrounds.light,
+    'portalled chat panel must follow the shell theme',
+  )
+  const translucentStates = await host
+    .locator('button, a')
+    .evaluateAll((elements) =>
+      elements.flatMap((element) =>
+        [...element.classList].filter((name) =>
+          /^(hover|active|disabled|aria-disabled):(bg|text)-(primary|secondary|success|info|warning|error|inverted|accented)\/\d+$/.test(
+            name,
+          ),
+        ),
+      ),
+    )
+  assert.deepEqual(translucentStates, [], 'button states must use opaque colours')
   const manualModes = [
-    { mode: 'light', text: '浅色', emulated: 'dark', next: '切换到深色主题' },
-    { mode: 'dark', text: '深色', emulated: 'light', next: '切换到跟随系统主题' },
+    {
+      mode: 'light',
+      text: '浅色',
+      emulated: 'dark',
+      label: '主题：浅色，切换到深色主题',
+    },
+    {
+      mode: 'dark',
+      text: '深色',
+      emulated: 'light',
+      label: '主题：深色，切换到跟随系统主题',
+    },
   ]
-  for (const { mode, text, emulated, next } of manualModes) {
+  for (const { mode, text, emulated, label } of manualModes) {
     await toggle.click()
     await page.emulateMedia({ colorScheme: emulated })
+    await settleMediaChange(page)
     await waitForShellTheme(host, mode)
+    await assertShellTheme(host, mode, `manual ${mode}`)
     assert.equal(await toggle.getAttribute('data-mode'), mode)
     assert.equal((await toggle.innerText()).trim(), text)
-    assert.equal(await toggle.getAttribute('aria-label'), next)
+    assert.equal(await toggle.getAttribute('aria-label'), label)
+    assert.ok(label.includes(text), 'accessible name must contain the visible label')
     await auditJobCardContrast(host, `manual ${mode}`)
+    assert.equal(
+      await readJobCardBackground(host),
+      cardBackgrounds[mode],
+      `manual ${mode} must render the ${mode} job card, not follow the system`,
+    )
   }
   await toggle.click()
   assert.equal(await toggle.getAttribute('data-mode'), 'system')
   assert.equal((await toggle.innerText()).trim(), '跟随系统')
+  assert.equal(await toggle.getAttribute('aria-label'), '主题：跟随系统，切换到浅色主题')
   await page.emulateMedia({ colorScheme: null })
 }
 
@@ -802,6 +885,57 @@ try {
     1,
   )
   if (process.env.BOSS_UI_CAPTURE) {
+    const closeDialog = async (dialog, name) => {
+      await dialog.getByRole('button', { name, exact: true }).first().click()
+      await dialog.waitFor({ state: 'hidden' })
+    }
+    const overlayCaptures = [
+      {
+        name: 'models',
+        open: async (root) => {
+          await root.getByRole('tab', { name: 'AI' }).click()
+          await root.getByRole('button', { name: '+ 新建 / 管理模型', exact: true }).click()
+          const dialog = root.getByRole('dialog', { name: 'Ai模型配置' })
+          await dialog.waitFor()
+          return dialog
+        },
+        close: (_root, dialog) => closeDialog(dialog, '完成'),
+      },
+      {
+        name: 'prompt',
+        open: async (root) => {
+          await root.getByRole('tab', { name: 'AI' }).click()
+          await root.getByRole('button', { name: '编辑提示词', exact: true }).first().click()
+          const dialog = root.getByRole('dialog', { name: 'AI招呼语', exact: true })
+          await dialog.waitFor()
+          return dialog
+        },
+        close: (_root, dialog) => closeDialog(dialog, '关闭'),
+      },
+      {
+        name: 'chat',
+        open: async (root) => {
+          const toggle = root.getByRole('button', { name: /^对话/ })
+          await toggle.click()
+          await root.getByRole('dialog').waitFor()
+          return toggle
+        },
+        close: async (root, toggle) => {
+          await toggle.evaluate((element) => element.click())
+          await root.getByRole('dialog').waitFor({ state: 'hidden' })
+        },
+      },
+      {
+        name: 'version',
+        open: async (root) => {
+          await root.getByRole('button', { name: /^v\d/ }).click()
+          const dialog = root.getByRole('dialog', { name: 'BossHelper扩展商店' })
+          await dialog.waitFor()
+          return dialog
+        },
+        close: (_root, dialog) => closeDialog(dialog, '关闭'),
+      },
+    ]
     const directory = process.env.BOSS_UI_CAPTURE
     await mkdir(directory, { recursive: true })
     const measurements = []
@@ -828,8 +962,55 @@ try {
             })),
           )
         }
+        for (const overlay of overlayCaptures) {
+          const dialog = await overlay.open(host)
+          await page.waitForTimeout(400)
+          await page.screenshot({
+            path: `${directory}/${scheme}-${width}-overlay-${overlay.name}.png`,
+          })
+          await overlay.close(host, dialog)
+        }
       }
     }
+    for (const scheme of ['light', 'dark']) {
+      await optionsPage.emulateMedia({ colorScheme: scheme })
+      await optionsPage.waitForTimeout(400)
+      for (const width of [1440, 768, 390]) {
+        await optionsPage.setViewportSize({ width, height: 1000 })
+        await optionsPage.screenshot({
+          path: `${directory}/${scheme}-${width}-options.png`,
+          fullPage: true,
+        })
+      }
+    }
+    const storedAppearance = await optionsPage.evaluate(() =>
+      chrome.storage.sync.get('appearance-conf'),
+    )
+    for (const theme of ['light', 'dark']) {
+      await optionsPage.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' })
+      await optionsPage.evaluate(
+        (value) => chrome.storage.sync.set({ 'appearance-conf': JSON.stringify({ theme: value }) }),
+        theme,
+      )
+      await optionsPage.waitForFunction(
+        (value) => document.documentElement.dataset.crTheme === value,
+        theme,
+      )
+      await optionsPage.waitForTimeout(400)
+      await optionsPage.screenshot({
+        path: `${directory}/forced-${theme}-options.png`,
+        fullPage: true,
+      })
+    }
+    await optionsPage.evaluate(
+      (previous) =>
+        Object.keys(previous).length > 0
+          ? chrome.storage.sync.set(previous)
+          : chrome.storage.sync.remove('appearance-conf'),
+      storedAppearance,
+    )
+    await optionsPage.emulateMedia({ colorScheme: null })
+    await optionsPage.setViewportSize({ width: 1024, height: 900 })
     await page.emulateMedia({ colorScheme: null })
     await writeFile(`${directory}/measurements.json`, JSON.stringify(measurements, null, 2))
     await host.getByRole('tab', { name: '控制台' }).click()
@@ -1095,7 +1276,11 @@ try {
   const transitionDuration = await remountedHost
     .locator('.job-card')
     .evaluate((element) => getComputedStyle(element).transitionDuration)
-  assert.match(transitionDuration, /^(0s|0\.00001s)(, (0s|0\.00001s))*$/)
+  const transitionSeconds = transitionDuration.split(', ').map((value) => Number.parseFloat(value))
+  assert.ok(
+    transitionSeconds.every((seconds) => seconds <= 0.00001),
+    `reduced motion must shorten every job card transition: ${transitionDuration}`,
+  )
 
   await page.close()
 

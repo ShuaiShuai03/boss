@@ -55,9 +55,10 @@ const THEME_MODE_LABELS: Record<ThemeMode, string> = {
   dark: '深色',
 }
 const themeModeLabel = computed(() => THEME_MODE_LABELS[themeMode.value])
-const nextThemeModeLabel = computed(() => {
+const themeToggleLabel = computed(() => {
   const next = nextThemeMode(themeMode.value)
-  return next === 'system' ? '切换到跟随系统主题' : `切换到${THEME_MODE_LABELS[next]}主题`
+  const action = next === 'system' ? '切换到跟随系统主题' : `切换到${THEME_MODE_LABELS[next]}主题`
+  return `主题：${themeModeLabel.value}，${action}`
 })
 
 const enabledAiCount = computed(
@@ -386,7 +387,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="cr-b cr-head-theme"
-              :aria-label="nextThemeModeLabel"
+              :aria-label="themeToggleLabel"
               :data-mode="themeMode"
               data-help="主题：跟随系统、浅色、深色依次切换。"
               @click="toggleTheme"
@@ -442,7 +443,7 @@ onBeforeUnmount(() => {
             <div class="cr-tabbar-actions">
               <button
                 type="button"
-                class="cr-b cr-action cr-action-accent"
+                class="cr-b cr-action"
                 :aria-pressed="chatOpen"
                 data-help="打开对话抽屉，查看 HR 消息并编辑 AI 回复草稿。"
                 @click.stop="chatOpen = !chatOpen"
@@ -462,11 +463,6 @@ onBeforeUnmount(() => {
                 type="button"
                 class="cr-b cr-action"
                 :aria-pressed="isFeatureEnabled"
-                :style="
-                  isFeatureEnabled
-                    ? { borderColor: 'var(--cr-acc)', color: 'var(--cr-acc)' }
-                    : undefined
-                "
                 @click="isFeatureEnabled = !isFeatureEnabled"
               >
                 帮助
@@ -561,7 +557,7 @@ onBeforeUnmount(() => {
       >
         <template #content>
           <section class="cr-onboard" aria-labelledby="boss-helper-onboarding-title">
-            <span class="cr-hazard cr-onboard-stripe" />
+            <span class="cr-onboard-stripe" />
             <div class="cr-onboard-body">
               <div>
                 <span class="cr-onboard-eyebrow">首次使用 · Safety checklist</span>

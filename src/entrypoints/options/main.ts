@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser'
 
 import { storage } from '#imports'
 
+const appearanceKey = 'appearance-conf'
 const bossJobsUrl = 'https://www.zhipin.com/web/geek/job'
 const bossTabPatterns = ['*://zhipin.com/*', '*://*.zhipin.com/*']
 
@@ -9,6 +10,28 @@ const openButton = document.querySelector<HTMLButtonElement>('#open-boss')
 const status = document.querySelector<HTMLElement>('#open-status')
 const version = document.querySelector<HTMLElement>('#version')
 const diagnosticsList = document.querySelector<HTMLElement>('#diagnostics')
+
+function applyStoredTheme(stored: unknown) {
+  let theme: unknown
+  try {
+    const appearance = typeof stored === 'string' ? JSON.parse(stored) : stored
+    theme = appearance?.theme
+  } catch {
+    theme = undefined
+  }
+  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.crTheme = theme
+  else delete document.documentElement.dataset.crTheme
+}
+
+browser.storage.sync
+  .get(appearanceKey)
+  .then((stored) => applyStoredTheme(stored[appearanceKey]))
+  .catch(() => applyStoredTheme(undefined))
+
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && appearanceKey in changes)
+    applyStoredTheme(changes[appearanceKey]?.newValue)
+})
 
 if (version) version.textContent = `v${browser.runtime.getManifest().version}`
 

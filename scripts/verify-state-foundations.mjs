@@ -1056,6 +1056,46 @@ for (const theme of ['dark', 'light']) {
     }
   }
   assert.ok(contrastRatio(tokens['--cr-acc-ink'], tokens['--cr-acc']) >= 4.5)
+
+  const buttonHoverTokens = {
+    acc: '--cr-acc2',
+    ok: '--cr-ok-hover',
+    err: '--cr-err-hover',
+    info: '--cr-info-hover',
+    warn: '--cr-warn-hover',
+    ai: '--cr-ai-hover',
+  }
+  for (const [tone, hoverToken] of Object.entries(buttonHoverTokens)) {
+    assert.match(
+      tokens[hoverToken] ?? '',
+      /^#[0-9a-f]{6}$/i,
+      `${theme} ${hoverToken} must be an opaque hex colour`,
+    )
+    assert.ok(
+      contrastRatio(tokens['--cr-acc-ink'], tokens[hoverToken]) >= 4.5,
+      `${theme} solid ${tone} hover must keep button ink at WCAG AA contrast`,
+    )
+    for (const surface of ['--cr-surf', '--cr-surf2', '--cr-surf3']) {
+      assert.ok(
+        contrastRatio(tokens[hoverToken], tokens[surface]) >= 4.5,
+        `${theme} link ${tone} hover on ${surface} must meet WCAG AA contrast`,
+      )
+    }
+    const soft2 = `--cr-${tone}-soft2`
+    assert.match(
+      tokens[soft2] ?? '',
+      /^#[0-9a-f]{6}$/i,
+      `${theme} ${soft2} must be an opaque hex colour`,
+    )
+    assert.ok(
+      contrastRatio(tokens[`--cr-${tone}-on`], tokens[soft2]) >= 4.5,
+      `${theme} ${tone} soft button text on its hover tint must meet WCAG AA contrast`,
+    )
+  }
+  assert.ok(
+    contrastRatio(tokens['--cr-acc-ink'], tokens['--cr-fg2']) >= 4.5,
+    `${theme} neutral solid hover must keep button ink at WCAG AA contrast`,
+  )
 }
 assert.doesNotMatch(statisticsComponent, /useStatistics\(/)
 assert.doesNotMatch(appearanceComponent, /useStatistics\(/)

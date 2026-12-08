@@ -138,7 +138,7 @@ function prepare() {
 }
 </script>
 <template>
-  <section class="space-y-4" aria-label="个人证据与岗位准备">
+  <section class="ai-workspace space-y-4" aria-label="个人证据与岗位准备">
     <h3 class="text-lg font-semibold">个人证据与岗位准备</h3>
     <p>仅填写已确认的经历。保存的版本会用于后续 AI 请求，按当前账号保存在本地。</p>
     <UButton variant="soft" @click="load">加载当前账号资料</UButton>

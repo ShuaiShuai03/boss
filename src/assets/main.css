@@ -66,6 +66,18 @@
   --cr-ai: #bba5ff;
   --cr-ai-soft: #2d2c3b;
 
+  --cr-acc-soft2: #1a3d3c;
+  --cr-ok-soft2: #20402f;
+  --cr-err-soft2: #45302f;
+  --cr-info-soft2: #2a3949;
+  --cr-warn-soft2: #423723;
+  --cr-ai-soft2: #373449;
+  --cr-ok-hover: #86efac;
+  --cr-err-hover: #ffb0a5;
+  --cr-info-hover: #a6d2ff;
+  --cr-warn-hover: #fac96f;
+  --cr-ai-hover: #d0c1ff;
+
   --cr-acc-on: #2dd4bf;
   --cr-ok-on: #4ade80;
   --cr-err-on: #ff8e80;
@@ -106,6 +118,18 @@
   --cr-warn-soft: #f5ede7;
   --cr-ai: #6a3cc4;
   --cr-ai-soft: #f0ecf9;
+
+  --cr-acc-soft2: #d8e8e8;
+  --cr-ok-soft2: #d9e8df;
+  --cr-err-soft2: #f2dddb;
+  --cr-info-soft2: #dae5f7;
+  --cr-warn-soft2: #efe1d8;
+  --cr-ai-soft2: #e7e0f5;
+  --cr-ok-hover: #11592e;
+  --cr-err-hover: #962614;
+  --cr-info-hover: #1749a0;
+  --cr-warn-hover: #7d3a07;
+  --cr-ai-hover: #562fa0;
 
   --cr-acc-on: #0b625b;
   --cr-ok-on: #116631;
@@ -256,43 +280,20 @@ body {
   scrollbar-color: var(--cr-line2) transparent;
 }
 
-/* ---------------------------------------------------------------------------
- * 动效
- * ------------------------------------------------------------------------ */
-
 @keyframes cr-pulse {
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
   }
   50% {
     opacity: 0.35;
-    transform: scale(0.72);
-  }
-}
-
-@keyframes cr-hazard {
-  to {
-    background-position: 56px 0;
-  }
-}
-
-@keyframes cr-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
 @keyframes cr-slide {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(12px);
   }
   to {
     opacity: 1;
@@ -318,10 +319,6 @@ body {
   }
 }
 
-/* ---------------------------------------------------------------------------
- * 控制室通用组件
- * ------------------------------------------------------------------------ */
-
 @layer components {
   .overlay-box {
     @apply fixed top-0 left-0 pointer-events-none z-999 rounded-sm;
@@ -332,227 +329,87 @@ body {
     transition-duration: 150ms;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
-
-  /* 面板外壳 */
-  .cr-panel {
-    border: 1px solid var(--cr-line);
-    border-radius: 14px;
-    background: var(--cr-surf);
-    box-shadow: none;
-    overflow: hidden;
-    animation: cr-rise 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) both;
-  }
-
-  /* 小标题：10px 等宽 + 字距，用于每个区块的英文眉题 */
-  .cr-eyebrow {
-    font: 500 10px/1 var(--cr-mono);
-    letter-spacing: 0.16em;
-    color: var(--cr-fg3);
-    text-transform: uppercase;
-  }
-
-  .cr-num {
-    font-family: var(--cr-mono);
-    letter-spacing: -0.02em;
-  }
-
-  /* 危险条纹：达到上限、首次使用等需要拦一下的地方 */
-  .cr-hazard {
-    background: var(--cr-line2);
-    background-size: 28.3px 28.3px;
-    animation: cr-hazard 2s linear infinite;
-  }
-
-  /* 自定义滚动条 */
-  .cr-sc::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
-  }
-
-  .cr-sc::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .cr-sc::-webkit-scrollbar-thumb {
-    background: var(--cr-line2);
-    border-radius: 9px;
-  }
-
-  .cr-sc::-webkit-scrollbar-thumb:hover {
-    background: var(--cr-acc);
-  }
-
-  /* 导航胶囊 / 标签页 */
-  .cr-nav {
-    white-space: nowrap;
-    cursor: pointer;
-    background: transparent;
-    color: var(--cr-fg2);
-    border: 1px solid transparent;
-    transition: all 0.18s ease;
-  }
-
-  .cr-nav[data-active='true'] {
-    background: var(--cr-acc);
-    color: var(--cr-acc-ink);
-    border-color: var(--cr-acc);
-  }
-
-  .cr-nav[data-active='false']:hover {
-    background: var(--cr-surf3);
-    color: var(--cr-fg);
-    border-color: var(--cr-line2);
-  }
-
-  .cr-nav .cr-badge {
-    background: var(--cr-surf3);
-    color: var(--cr-fg3);
-  }
-
-  .cr-nav .cr-badge[data-tone='warn'] {
-    background: var(--cr-warn-soft);
-    color: var(--cr-warn-on);
-  }
-
-  .cr-nav .cr-badge[data-tone='ai'] {
-    background: var(--cr-ai-soft);
-    color: var(--cr-ai);
-  }
-
-  .cr-nav[data-active='true'] .cr-badge {
-    background: rgb(0 0 0 / 28%);
-    color: var(--cr-acc-ink);
-  }
-
-  /* 分段控件：统计周期、日志筛选 */
-  .cr-seg {
-    white-space: nowrap;
-    cursor: pointer;
-    background: transparent;
-    color: var(--cr-fg3);
-    border: 1px solid var(--cr-line);
-    transition: all 0.18s ease;
-  }
-
-  .cr-seg[data-active='true'] {
-    background: var(--cr-acc-soft);
-    color: var(--cr-acc);
-    border-color: var(--cr-acc);
-  }
-
-  .cr-seg[data-active='false']:hover {
-    border-color: var(--cr-line2);
-    color: var(--cr-fg);
-  }
-
-  /* 日志行 */
-  .cr-row {
-    background: transparent;
-    transition: background 0.16s ease;
-  }
-
-  .cr-row[data-open='true'],
-  .cr-row:hover {
-    background: var(--cr-surf2);
-  }
-
-  /* 开关 */
-  .cr-tog {
-    position: relative;
-    flex: 0 0 auto;
-    width: 38px;
-    height: 21px;
-    padding: 0;
-    border-radius: 999px;
-    background: var(--cr-surf3);
-    border: 1px solid var(--cr-line2);
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .cr-tog > i {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    display: block;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: var(--cr-fg3);
-    transition:
-      transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
-      background 0.2s ease;
-  }
-
-  .cr-tog[data-on='true'] {
-    background: var(--cr-acc);
-    border-color: var(--cr-acc);
-  }
-
-  .cr-tog[data-on='true'] > i {
-    transform: translateX(18px);
-    background: var(--cr-acc-ink);
-  }
-
-  .cr-tog:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-
-  /* 输入框 */
-  .cr-i {
-    border: 0;
-    background: transparent;
-    color: var(--cr-fg);
-    outline: none;
-  }
-
-  .cr-i::placeholder {
-    color: var(--cr-fg3);
-  }
-
-  .cr-field {
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--cr-line2);
-    border-radius: 8px;
-    background: var(--cr-surf);
-    overflow: hidden;
-    transition: border-color 0.18s ease;
-  }
-
-  .cr-field:focus-within {
-    border-color: var(--cr-acc);
-  }
-
-  .cr-b:focus-visible,
-  .cr-nav:focus-visible,
-  .cr-seg:focus-visible,
-  .cr-tog:focus-visible {
-    outline: 2px solid var(--cr-acc);
-    outline-offset: 2px;
-  }
-
-  .cr-b:disabled {
-    cursor: not-allowed;
-    opacity: 0.4;
-  }
 }
 
-[data-help][tabindex='0']:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
+.cr-panel {
+  border: 1px solid var(--cr-line);
+  border-radius: var(--cr-r-lg);
+  background: var(--cr-bg);
+  box-shadow: var(--cr-shadow-2);
+  overflow: clip;
+}
+
+.cr-eyebrow {
+  color: var(--cr-fg3);
+  font: 500 var(--cr-t-sm) / 1.4 var(--cr-zh);
+}
+
+.cr-sc::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.cr-sc::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cr-sc::-webkit-scrollbar-thumb {
+  background: var(--cr-line2);
+  border-radius: 9px;
+}
+
+.cr-sc::-webkit-scrollbar-thumb:hover {
+  background: var(--cr-acc);
+}
+
+.cr-b:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cr-chip {
+  --chip-soft: var(--cr-surf3);
+  --chip-on: var(--cr-mute-on);
+
+  background: var(--chip-soft);
+  color: var(--chip-on);
+}
+
+.cr-chip[data-tone='success'] {
+  --chip-soft: var(--cr-ok-soft);
+  --chip-on: var(--cr-ok-on);
+}
+
+.cr-chip[data-tone='warning'] {
+  --chip-soft: var(--cr-warn-soft);
+  --chip-on: var(--cr-warn-on);
+}
+
+.cr-chip[data-tone='danger'] {
+  --chip-soft: var(--cr-err-soft);
+  --chip-on: var(--cr-err-on);
+}
+
+.cr-chip[data-tone='info'] {
+  --chip-soft: var(--cr-info-soft);
+  --chip-on: var(--cr-info-on);
+}
+
+.cr-shell :is(button, a, summary, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--cr-acc);
+  outline-offset: 2px;
+}
+
+.cr-shell :is(button, input, textarea, select) {
+  font-family: inherit;
 }
 
 /* ---------------------------------------------------------------------------
- * 岗位队列
+ * Job queue
  * ------------------------------------------------------------------------ */
 
 .boss-helper-card {
   position: relative;
-  --x: 0px;
-  --y: 0px;
-  --r: 0px;
 }
 
 .card-grid {
@@ -562,7 +419,7 @@ body {
   position: relative;
   overflow-x: auto;
   scrollbar-gutter: stable;
-  padding: 4px 2px 16px;
+  padding: 6px 4px 20px;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -583,76 +440,80 @@ body {
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--cr-line);
-  border-radius: 12px;
-  background: var(--cr-surf2);
+  border-radius: var(--cr-r-md);
+  background: var(--cr-surf);
+  box-shadow: var(--cr-shadow-1);
   color: var(--cr-fg);
-  animation: cr-rise 0.4s ease both;
   transition:
-    transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1),
-    border-color 0.22s ease;
+    transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1),
+    border-color 0.2s ease;
 
   &:focus-within,
   &.job-card-hover:hover {
-    border-color: var(--cr-acc);
-    transform: translateY(-3px);
+    border-color: var(--cr-line2);
+    box-shadow: var(--cr-shadow-2);
+    transform: translateY(-2px);
   }
 
   &.job-card-hover:hover .card-title {
-    color: var(--cr-acc);
+    color: var(--cr-acc-on);
   }
 
   .card-status {
     display: var(--state-show);
     align-items: center;
     gap: 8px;
-    padding: 9px 14px;
+    padding: 9px 16px;
     background: var(--state-soft);
     border-bottom: 1px solid var(--cr-line);
-    font: 700 10px/1 var(--cr-mono);
-    letter-spacing: 0.14em;
+    font-size: var(--cr-t-xs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
     color: var(--state-color);
-    text-transform: uppercase;
   }
 
   .card-body {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 11px;
-    padding: 15px 16px;
+    gap: 12px;
+    padding: 16px;
     min-width: 0;
   }
 
   .card-title {
     display: block;
     margin: 0;
-    font: 600 15px/1.35 var(--cr-zh);
+    font: 600 var(--cr-t-lg) / 1.35 var(--cr-zh);
     color: var(--cr-fg);
     text-decoration: none;
-    transition: color 0.18s ease;
+    transition: color 0.15s ease;
   }
 
   .card-tag {
     display: block;
     margin-top: 3px;
-    font: 400 11px/1.5 var(--cr-zh);
+    font: 400 var(--cr-t-xs) / 1.5 var(--cr-zh);
     color: var(--cr-fg3);
   }
 
   .card-salary {
     margin: 0;
-    font: 700 19px/1 var(--cr-mono);
-    letter-spacing: -0.01em;
-    color: var(--cr-acc);
+    font-family: var(--cr-num);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--cr-acc-on);
   }
 
   .card-content {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
     overflow: hidden;
-    font: 400 12px/1.6 var(--cr-zh);
+    font: 400 var(--cr-t-sm) / 1.6 var(--cr-zh);
     color: var(--cr-fg2);
   }
 
@@ -661,7 +522,7 @@ body {
     align-items: center;
     gap: 8px;
     margin-block-start: auto;
-    padding-top: 11px;
+    padding-top: 12px;
     border-top: 1px solid var(--cr-line);
   }
 
@@ -669,14 +530,14 @@ body {
     flex: 0 0 auto;
     width: 26px;
     height: 26px;
-    border-radius: 6px;
+    border-radius: var(--cr-r-sm);
     background: var(--cr-line);
     object-fit: cover;
   }
 
   .company-name {
     display: block;
-    font: 500 12px/1.3 var(--cr-zh);
+    font: 500 var(--cr-t-sm) / 1.3 var(--cr-zh);
     color: var(--cr-fg);
     white-space: nowrap;
     overflow: hidden;
@@ -685,31 +546,30 @@ body {
 
   .company-addr {
     display: block;
-    font: 400 10px/1.4 var(--cr-zh);
+    font: 400 var(--cr-t-xs) / 1.4 var(--cr-zh);
     color: var(--cr-fg3);
   }
 
   .card-details-toggle {
-    min-height: 2rem;
-    border: 1px solid var(--cr-line2);
-    border-radius: 7px;
+    min-height: 32px;
+    border: 1px solid var(--cr-line);
+    border-radius: var(--cr-r-sm);
     background: transparent;
     color: var(--cr-fg2);
     cursor: pointer;
-    font: 500 12px/1 var(--cr-zh);
-    padding: 0.5rem 0.75rem;
+    font: 500 var(--cr-t-sm) / 1 var(--cr-zh);
+    padding: 0 12px;
     text-align: left;
-    transition: all 0.18s ease;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .card-details-toggle:hover {
-    border-color: var(--cr-acc);
-    color: var(--cr-acc);
-  }
-
-  .card-details-toggle:focus-visible {
-    outline: 2px solid var(--cr-acc);
-    outline-offset: 2px;
+    background: var(--cr-surf3);
+    border-color: var(--cr-line2);
+    color: var(--cr-fg);
   }
 }
 
@@ -719,13 +579,7 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .overlay-box,
-  .job-card,
-  .card-grid-overlay {
-    scroll-behavior: auto;
-    transition: none;
   }
 }
